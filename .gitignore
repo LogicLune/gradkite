@@ -1,0 +1,13 @@
+node_modules/
+.venv/
+.env
+.env.*
+__pycache__/
+*.pyc
+*.log
+*.zip
+GradKite.html
+local-check.json
+scan.json
+pass*.json
+.DS_Store
