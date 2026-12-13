@@ -37,9 +37,9 @@ fs.writeFileSync("THIRD-PARTY.txt", licenses);
 const icon = fs.readFileSync("docs/gradkite.svg").toString("base64");
 const base = "https://logiclune.github.io/gradkite/";
 const title =
-  "GradKite | Learn machine learning with interactive Python examples";
+  "GradKite | Learn Linux, web development and AI through interactive examples";
 const description =
-  "Explore 48 interactive lessons in scikit-learn, PyTorch, FastAPI and computer vision. Change inputs, see predictions and practice Python. No account required.";
+  "Explore 150 interactive lessons in Linux, frontend, backend, SQL, FastAPI, scikit-learn, deep learning, PyTorch and computer vision. Practice offline for free.";
 const head = `<title>${title}</title>
 <link rel="icon" href="data:image/svg+xml;base64,${icon}">
 <link rel="canonical" href="${base}">
@@ -64,7 +64,7 @@ const html =
   head +
   "<style>" +
   css +
-  '</style></head><body><div id="root"><h1>GradKite</h1><p>Learn machine learning through 48 interactive Python lessons in scikit-learn, PyTorch, FastAPI and computer vision.</p><noscript>Enable JavaScript to run the examples and practice exercises.</noscript></div><script>' +
+  '</style></head><body><div id="root"><h1>GradKite</h1><p>Explore 150 interactive lessons in Linux, web development and machine learning.</p><noscript>Enable JavaScript to run the examples and practice exercises.</noscript></div><script>' +
   code.replaceAll("</script", "<\\/script") +
   "</script><template id='third-party-licenses'>" +
   licenses.replaceAll("&", "&amp;").replaceAll("<", "&lt;") +

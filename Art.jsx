@@ -1,3 +1,10 @@
+import {
+  BookOpen,
+  TerminalSquare,
+  PanelsTopLeft,
+  Database,
+  Flame,
+} from "lucide-react";
 export function Logo() {
   return (
     <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true">
@@ -63,6 +70,16 @@ export function Avatar() {
   );
 }
 export function CourseIcon({ c }) {
+  if (c >= 4) {
+    const Glyph = [Flame, BookOpen, TerminalSquare, PanelsTopLeft, Database][
+      c - 4
+    ];
+    return (
+      <span className={"courseMark mark" + c}>
+        <Glyph aria-hidden="true" />
+      </span>
+    );
+  }
   return (
     <svg
       className="courseIcon"

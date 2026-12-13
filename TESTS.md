@@ -1,29 +1,35 @@
-# GradKite 1.0.0 verification
+# GradKite 2.0.0 verification
 
-Both scans used fresh dependency installs, independent builds and clean Chrome profiles on Linux x86-64. The offline HTML, desktop installation and GitHub Pages entry point have the same SHA-256 hash.
+Two fresh dependency installs, independent builds and clean Chrome profiles produced identical test results. The single-file app and GitHub Pages entry file have this SHA-256 digest.
 
 ```text
-4677a6f3d85463545d2b68fea6a5668f5b851190cfe1470cd0acdf6ef1fdf420
+920256a301477a201a82259368b6b716110b61cc2e38d383537d25237d7e5295
 ```
 
-| Scan | Tested | Passed | Failed | Blocked in suite | Fixes needed | Retests after fixes |
+| Release scan | Tested | Passed | Failed | Blocked in suite | Fixes needed | Retests after fixes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| First build | 2,686 | 2,686 | 0 | 0 | 0 | 0 |
-| Clean rebuild | 2,686 | 2,686 | 0 | 0 | 0 | 0 |
+| 1 | 7,399 | 7,399 | 0 | 0 | 0 | 0 |
+| 2 | 7,399 | 7,399 | 0 | 0 | 0 | 0 |
 
-The test logs include repeated cases for different values. Each run exercised all 48 lesson routes, all 543 settings, expected code and outputs, practice targets, wrong answers, retries, saved lessons, completed challenges and Python blanks. The suite also covered search, keyboard controls, chart dragging, animated playback, touch emulation, narrow layouts, large text, reduced motion, reloads and storage failure. Browser tests ran offline.
+The tests include repeated checks at different settings. Both scans exercised all 150 lessons and all 1,181 settings. Each lesson included a failed goal attempt, the right goal, both quiz distractors, the correct answer and typed recall. The tests also exercised search, bookmarks, reopening every saved lesson, navigation across courses, keyboard interaction, touch emulation, chart dragging, animation controls, reduced motion, code copying, retries, saved drafts, disabled storage and migration from version 1.
 
-The price example started at $320,000, rose to $350,000 at 2,000 square feet, and retained a successful practice answer on reload. Separate smoke tests exercised the installed file on Ubuntu. Chrome loaded the lesson with zero HTTP requests from the installed file.
+The runner checked 470 layouts and ran 41 automated axe audits per scan. The suite includes all lessons at 320 CSS pixels, selected larger views through 1920 pixels, mobile rotation and enlarged text. The offline app made no network calls during the scans. Build checks included Biome correctness lint, dependency audit and a credential pattern scan.
 
-## Reproduction
+## Additional checks
 
-Use the [build instructions](README.md#rebuilding-the-app). Each scan used Node 26, Chrome 158, Playwright 1.66 and axe-core 4.14. Builds used `npm ci` and `npm run build`. Run `node checks.mjs local-check` to produce a local report. The versioned project ZIP includes both release reports under **verification**.
+- Regenerating the two Python datasets reproduced all 875 settings byte for byte. All 90 standalone Python files also produced their expected starting outputs.
+- Searching each of 127 terms and 120 commands opened the correct lesson and item.
+- During development, fixes addressed duplicated tokens in coding drills, conflicting diagram styles, animated text contrast, an ambiguous heading selector in the tests and exact-case ranking in Linux command search. In particular, searching for stat -c %a run.sh must prioritize the lowercase option over %A. The keyboard test also caught Enter reactivating the search button after a jump inside the same lesson. That run stopped with 7,387 passes and one runner failure. The fix prevents this second activation and the test now checks for a closed dialog after each jump. Both full release scans ran after the fixes.
 
-Both runs checked 23 interface states with axe, checked the npm dependency audit, scanned for common credential patterns and tracked browser errors. No violations were reported by these automated checks. The two desktop opening screenshots matched. Biome's JavaScript correctness checks also ran for the React and Node sources, omitting framework-specific checks for Solid, React Native and Qwik and the browser-only ban on Node modules.
+## Local performance samples
 
-| Sample | Local HTML load | Initial layout shift | Frames sampled | Longest frame |
+| Scan | HTML load | Initial layout shift | Animation frames | Longest frame |
 | --- | ---: | ---: | --- | ---: |
-| First | 492 ms | 0.009 | 25 in 513 ms | 121 ms |
-| Second | 572 ms | 0.009 | 31 in 511 ms | 24 ms |
+| 1 | 405 ms | 0.009 | 32 in 525 ms | 22 ms |
+| 2 | 616 ms | 0.010 | 31 in 514 ms | 25 ms |
 
-Timing varies with load. A long frame in the first sample could cause a brief pause. The automated checks do not cover physical touchscreens, other browser engines or real screen-reader use. A passing test suite cannot certify accessibility or security.
+These timings come from a single Linux PC. They vary with system load. Physical phones, other browser engines, screen-reader use and real operating system changes were outside this test. The terminal runs simulations and never executes learner input. Passing a challenge measures completion of the exercise.
+
+## Reproduce
+
+Follow the [build instructions](README.md#rebuilding-the-app) in two fresh copies with separate report names. The packaged ZIP contains both JSON test logs in the verification folder.

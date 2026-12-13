@@ -5,7 +5,17 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import axe from "axe-core";
-import lessons from "./lessons.json" with { type: "json" };
+import {
+  lessons,
+  course,
+  paths,
+  order,
+  sequence,
+  after,
+  terms,
+  commands,
+  sample,
+} from "./catalog.mjs";
 const name = process.argv[2] || "scan";
 const file = pathToFileURL(process.cwd() + "/GradKite.html").href,
   errors = [],
@@ -38,6 +48,13 @@ for (const f of [
   "package-lock.json",
   "requirements.txt",
   "course.py",
+  "labs.py",
+  "labs.json",
+  "catalog.mjs",
+  "Experiments.jsx",
+  "linux.mjs",
+  "frontend.mjs",
+  "foundations.mjs",
 ]) {
   verify(
     f,
@@ -55,13 +72,39 @@ verify(
   JSON.parse(execFileSync("npm", ["audit", "--json"])).metadata.vulnerabilities
     .total,
 );
-verify("course", "lessons", 48, lessons.length);
+verify("course", "lessons", 150, lessons.length);
+verify("course", "all examples", 1181, lessons.flatMap((l) => l.items).length);
+verify("course", "unique IDs", 150, new Set(sequence).size);
+verify("course", "searchable terms", 127, terms.length);
 verify(
   "course",
-  "all Python results",
-  543,
-  lessons.flatMap((l) => l.items).length,
+  "unique Linux commands",
+  120,
+  new Set(commands.map((c) => c.example)).size,
 );
+verify(
+  "course",
+  "tracks",
+  [15, 30, 15, 15, 15, 15, 15, 15, 15],
+  order.map((i) => paths[i].length),
+);
+verify(
+  "course",
+  "Python configurations",
+  875,
+  lessons.filter((l) => !l.language).flatMap((l) => l.items).length,
+);
+for (const l of lessons.filter((l) => l.language === "JavaScript")) {
+  for (const item of l.items) {
+    let value;
+    new Function("console", item.example)({
+      log: (v) => {
+        value = String(v);
+      },
+    });
+    verify(l.title, "JS output " + item.v, item.result, value);
+  }
+}
 const b = await chromium.launch({
   executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
 });
@@ -92,6 +135,16 @@ const page = async (ops) => {
 const audit = async (p, stage) => {
   if (!(await p.evaluate(() => !!window.axe))) await p.evaluate(axe.source);
   const result = await p.evaluate(async () => {
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (a) =>
+            a.effect.getTiming().duration <= 500 &&
+            a.effect.getTiming().iterations === 1,
+        )
+        .map((a) => a.finished),
+    );
     let a = await axe.run();
     return a.violations.map((v) => [
       v.id,
@@ -126,7 +179,7 @@ const title = async (p, i) => {
     "lesson " + i,
     "matching title",
     lessons[i].title,
-    await p.locator("h1").innerText(),
+    await p.locator(".lessonHead h1").innerText(),
   );
 };
 const click = (p, s, k = 0) => p.locator(s).nth(k).click();
@@ -147,7 +200,7 @@ try {
   await audit(p, "lesson");
   await click(p, "nav button", 2);
   await click(p, ".empty button");
-  await title(p, 0);
+  await title(p, 75);
   await click(p, ".search");
   verify(
     "find",
@@ -172,16 +225,16 @@ try {
   await p.keyboard.press("Enter");
   await title(p, 12);
   await p.goBack();
-  await title(p, 0);
+  await title(p, 75);
   await click(p, ".avatar");
   await audit(p, "progress dialog");
-  await click(p, ".progress button", 2);
+  await click(p, ".progress button", order.indexOf(2));
   await title(p, 24);
   await click(p, "nav button", 1);
   await p.waitForSelector(".practice");
   await click(p, ".brand");
   await p.waitForSelector(".bar");
-  await click(p, "aside .courses button");
+  await click(p, "aside .courses button", order.indexOf(0));
   await title(p, 0);
   const chart = await p.locator(".chart").boundingBox();
   await p.mouse.move(
@@ -291,22 +344,43 @@ try {
   );
   await click(p, "details summary");
   await click(p, ".tabs button");
-  await click(p, ".bottom button");
+  await click(p, ".bottom button:last-child");
   await title(p, 1);
   await click(p, ".bottom button");
   await title(p, 0);
   await click(p, ".tools button");
   console.log("Basic controls checked", log.length);
-  for (let i = 0; i < 48; i++) {
+  // Use real pointer journeys on each path. Also drive every repeated task through DOM events.
+  for (const i of sequence) {
+    const activate =
+      paths[course(i)][0] === i || [56, 63, 126, 145].includes(i)
+        ? click
+        : (p, s, k = 0) =>
+            p.evaluate(
+              ([s, k]) => {
+                const el = document.querySelectorAll(s)[k];
+                if (!el || !el.getClientRects().length || el.disabled)
+                  throw Error("Unavailable control " + s);
+                el.click();
+              },
+              [s, k],
+            );
+
     let l = lessons[i],
       start = l.items.findIndex((v) => v.v === l.start),
       goal = l.items.findIndex((v) => v.v === l.goal),
       loc = "Lesson " + (i + 1) + " " + l.title;
-    if (i % 12 === 0) await click(p, "aside .courses button", i / 12);
-    await click(p, "aside .outline button", i % 12);
+    if (paths[course(i)][0] === i)
+      await activate(p, "aside .courses button", order.indexOf(course(i)));
+    await activate(p, "aside .outline button", paths[course(i)].indexOf(i));
     await title(p, i);
     await wide(p, loc);
-    if ([1, 3, 6, 7, 11, 12, 13, 19, 24, 28, 33, 35, 36, 46].includes(i)) {
+    if (
+      [
+        1, 3, 6, 7, 11, 12, 13, 19, 24, 28, 33, 35, 36, 46, 48, 49, 50, 54, 57,
+        63, 68, 74, 76, 90, 95, 119, 120, 126, 131, 135, 144, 149,
+      ].includes(i)
+    ) {
       await audit(p, loc);
       await snap(p, "lesson" + i);
     }
@@ -329,7 +403,58 @@ try {
         function test(label, want, got) {
           list.push([label, want, got]);
         }
-        test("concept content", l.idea, text(".copy p"));
+        if (l.kind === "terms") {
+          test(
+            "term navigator",
+            l.items.length,
+            document.querySelectorAll(".termPicker button").length,
+          );
+          document.querySelector(".termPicker button:last-child").click();
+          await wait();
+          test(
+            "jump to last term",
+            l.items.at(-1).name,
+            text(".definition h2"),
+          );
+          press(".termPicker button");
+          await wait();
+          press(".stepper button:last-child");
+          await wait();
+          test("next term", l.items[1].name, text(".definition h2"));
+          press(".stepper button");
+          await wait();
+          test("previous term", l.items[0].name, text(".definition h2"));
+        } else test("concept content", l.idea, text(".copy p"));
+        if (l.kind === "shell") {
+          const submit = async (value) => {
+            const field = one(".prompt input");
+            Object.getOwnPropertyDescriptor(
+              HTMLInputElement.prototype,
+              "value",
+            ).set.call(field, value);
+            field.dispatchEvent(new Event("input", { bubbles: true }));
+            await wait();
+            press(".prompt button");
+            await wait();
+          };
+          await submit("x-unsupported-command");
+          test(
+            "unknown command",
+            true,
+            !!text(".prompt p")?.includes("exact command"),
+          );
+          for (const item of l.items) {
+            await submit(item.example);
+            test("simulation " + item.v, item.result, text(".prompt pre"));
+            test(
+              "command changes slider",
+              String(item.v - 1),
+              one("input[type=range]").value,
+            );
+          }
+          press(".tools button");
+          await wait();
+        }
         press(".save");
         await wait();
         test("bookmark", true, !!one(".marked"));
@@ -346,8 +471,73 @@ try {
         press(".tabs button:last-child");
         await wait();
         for (let [j, item] of l.items.entries()) {
+          if (l.kind === "terms") {
+            document.querySelectorAll(".words button")[j].click();
+            await wait();
+            test("term button " + j, item.name, text(".definition h2"));
+            test("meaning " + j, item.meaning, text(".definition p"));
+            test("example " + j, item.result, text(".demo .sr"));
+            continue;
+          }
           set(j);
           await wait();
+          if (l.kind === "web") {
+            test(
+              "live preview " + j,
+              true,
+              one(".frame").shadowRoot.innerHTML.endsWith(item.preview) ||
+                one(".frame").shadowRoot.children.length > 1,
+            );
+            test("shown source " + j, item.example, text(".output pre"));
+          }
+          if (l.kind === "table")
+            test(
+              "SQL table " + j,
+              item.data.length
+                ? item.data.flat().map((v) => String(v ?? "NULL"))
+                : ["No matching rows"],
+              Array.from(
+                document.querySelectorAll(".sql td"),
+                (n) => n.textContent,
+              ),
+            );
+          if (l.kind === "matrix")
+            test(
+              "tensor cells " + j,
+              item.data.flat().map(String),
+              Array.from(
+                document.querySelectorAll(".tensor span"),
+                (n) => n.textContent,
+              ),
+            );
+          if (l.kind === "flow")
+            test(
+              "server sequence " + j,
+              item.data.map(String),
+              Array.from(
+                document.querySelectorAll(".trip div"),
+                (n) => n.textContent,
+              ),
+            );
+          if (l.kind === "bars")
+            test(
+              "bar count " + j,
+              item.data.length,
+              document.querySelectorAll(".bars small").length,
+            );
+          if (l.kind === "pixels")
+            test(
+              "image grids " + j,
+              512,
+              document.querySelectorAll(".pixels i").length,
+            );
+          if (l.kind === "series")
+            test(
+              "active point " + j,
+              1,
+              document.querySelectorAll('.curve circle[r="8"]').length,
+            );
+
           test(
             "slider " + item.v + " output",
             item.result,
@@ -355,32 +545,44 @@ try {
           );
           test(
             "slider " + item.v + " code",
-            l.code.replaceAll("@v", String(item.v)),
+            item.example ?? l.code.replaceAll("@v", String(item.v)),
             text(".code code"),
           );
           test(
             "slider " + item.v + " visual",
-            item.data && l.out === "HTTP status"
+            item.data && (l.out === "HTTP status" || l.kind === "api")
               ? String(item.data[3])
               : item.result,
-            l.out === "HTTP status"
+            l.out === "HTTP status" || l.kind === "api"
               ? text(".http>div:nth-child(2) code").slice(0, 3)
-              : text(".demo strong"),
+              : l.kind === "web"
+                ? text(".output b")
+                : l.kind === "shell"
+                  ? text(".tty pre span")
+                  : text(".demo strong"),
           );
         }
         press(".tools button");
         await wait();
         test("reset", String(start), one("input[type=range]").value);
-        one("select").value = String(goal);
-        one("select").dispatchEvent(new Event("change", { bubbles: true }));
-        await wait();
-        test("code setting sync", String(goal), one("input[type=range]").value);
-        press(".tools button");
-        await wait();
-        press("summary");
-        await wait();
-        test("Python guide", true, one("details").open);
-        press("summary");
+        if (l.kind !== "terms") {
+          one("select").value = String(goal);
+          one("select").dispatchEvent(new Event("change", { bubbles: true }));
+          await wait();
+          test(
+            "code setting sync",
+            String(goal),
+            one("input[type=range]").value,
+          );
+          press(".tools button");
+          await wait();
+          if (!l.language) {
+            press("summary");
+            await wait();
+            test("Python guide", true, one("details").open);
+            press("summary");
+          }
+        }
         press(".tabs button");
         await wait();
         test("concept restored", true, !!one("article"));
@@ -389,9 +591,9 @@ try {
       { l, start, goal },
     );
     cases.forEach((args) => verify(loc, ...args));
-    await click(p, ".bar .primary");
+    await activate(p, ".bar .primary");
     await p.waitForSelector(".practice");
-    await click(p, ".practice .primary");
+    await activate(p, ".practice .primary");
     verify(
       loc,
       "incorrect goal hint",
@@ -399,7 +601,7 @@ try {
       await p.locator(".practice .hint").isVisible(),
     );
     await p.fill("input[type=range]", String(goal));
-    await click(p, ".practice .primary");
+    await activate(p, ".practice .primary");
     await p.waitForSelector(".answer");
     const quiz = await p.evaluate(async (l) => {
       const wait = () => new Promise((ok) => setTimeout(ok, 0)),
@@ -430,24 +632,24 @@ try {
       quiz,
     );
     await p.fill(".drill input", "?");
-    await click(p, ".drill button");
+    await activate(p, ".drill button");
     verify(
       loc,
       "bad code rejected",
       true,
       await p.locator(".drill .warning").isVisible(),
     );
-    await p.fill(".drill input", answers[i]);
+    await p.fill(".drill input", l.drill?.[1] ?? answers[i]);
     await p.locator(".drill input").press("Enter");
     verify(
       loc,
-      "Python answer accepted",
+      "recall answer accepted",
       true,
       await p.locator(".drill .success").isVisible(),
     );
     verify(
       loc,
-      "actual Python line matches exercise",
+      "actual example matches exercise",
       true,
       await p
         .locator(".snippet code")
@@ -456,7 +658,7 @@ try {
             code.includes(
               [...el.childNodes].map((n) => n.value ?? n.textContent).join(""),
             ),
-          l.code.replaceAll("@v", String(l.goal)),
+          (l.kind === "shell" ? "$ " : "") + sample(l, l.items[goal]),
         ),
     );
     await wide(p, loc + " practice");
@@ -470,7 +672,7 @@ try {
         "predict",
         await p.inputValue(".drill input"),
       );
-      await click(p, ".retry");
+      await activate(p, ".retry");
       await p.waitForSelector(".practice .primary");
       verify(
         loc,
@@ -479,27 +681,27 @@ try {
         await p.inputValue("input[type=range]"),
       );
       await p.fill("input[type=range]", String(goal));
-      await click(p, ".practice .primary");
-      await click(p, ".answer", 1);
-      await click(p, ".bottom .textBtn");
+      await activate(p, ".practice .primary");
+      await activate(p, ".answer", 1);
+      await activate(p, ".bottom .textBtn");
       await p.waitForSelector(".bar");
-      await click(p, "nav button", 1);
+      await activate(p, "nav button", 1);
       await p.waitForSelector(".drill");
     }
-    await click(p, ".bottom .primary");
-    if (i === 47) {
+    await activate(p, ".bottom .primary");
+    if (i === sequence.at(-1)) {
       await p.waitForSelector("dialog.overview");
       verify(
         "all progress",
         "completed",
         true,
         (await p.locator(".progress p").first().innerText()).includes(
-          "48 of 48",
+          "150 of 150",
         ),
       );
-      await click(p, ".dialogHead button");
-      await click(p, "nav button");
-    } else await title(p, i + 1);
+      await activate(p, ".dialogHead button");
+      await activate(p, "nav button");
+    } else await title(p, after(i));
     if (i % 6 === 5) console.log("Through lesson", i + 1, "checks", log.length);
   }
   await click(p, "nav button", 2);
@@ -507,7 +709,7 @@ try {
   verify(
     "saved",
     "all lessons saved",
-    48,
+    150,
     await p.locator(".results button").count(),
   );
   await audit(p, "saved list");
@@ -516,15 +718,15 @@ try {
   verify(
     "saved",
     "survived reload",
-    48,
+    150,
     await p.locator(".results button").count(),
   );
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < lessons.length; i++) {
     await p
       .locator(".results button")
       .nth(i)
       .evaluate((b) => b.click());
-    await title(p, i);
+    await title(p, sequence[i]);
     await p
       .locator("nav button")
       .nth(2)
@@ -533,10 +735,10 @@ try {
   }
   await click(p, ".brand");
   await p.waitForSelector(".demo");
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < order.length; i++) {
     await click(p, ".avatar");
     await click(p, ".progress button", i);
-    await title(p, i * 12);
+    await title(p, paths[order[i]][0]);
   }
   await p.close();
   console.log("Desktop completed", log.length);
@@ -550,7 +752,7 @@ try {
   await snap(m, "phone");
   await m.tap(".mobile");
   await audit(m, "menu");
-  await m.tap("dialog .courses button:nth-child(2)");
+  await m.tap("dialog .courses button:nth-child(7)");
   await title(m, 12);
   await m.tap(".mobile");
   await m.tap("dialog .outline button:nth-child(4)");
@@ -582,7 +784,7 @@ try {
   await m.tap(".results button");
   await title(m, 43);
   await m.setViewportSize({ width: 320, height: 660 });
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < lessons.length; i++) {
     await m.evaluate((i) => (location.hash = "#learn/" + i), i);
     await title(m, i);
     await wide(m, "320px " + i);
@@ -598,7 +800,7 @@ try {
       );
       verify("320px " + i, "space below bar labels", true, gap > 4);
     }
-    if (i % 12 === 0) {
+    if (paths[course(i)][0] === i || [63, 127, 149].includes(i)) {
       await click(m, ".tabs button", 1);
       await wide(m, "320px code " + i);
       await click(m, ".tabs button");
@@ -653,6 +855,82 @@ try {
     await f.locator(".marked").isVisible(),
   );
   await f.close();
+  const old = await page({ viewport: { width: 1280, height: 720 } });
+  await old.evaluate(() => {
+    localStorage.setItem(
+      "gradkite-1",
+      JSON.stringify({
+        last: 14,
+        recent: [4, 14, 25, 36],
+        saved: [14, 4],
+        done: [4],
+        values: { 14: 2 },
+      }),
+    );
+    history.replaceState(null, "", location.pathname);
+  });
+  await old.reload();
+  await title(old, 14);
+  verify(
+    "upgrade",
+    "restored bookmark",
+    "true",
+    await old.getAttribute(".save", "aria-pressed"),
+  );
+  verify(
+    "upgrade",
+    "restored setting",
+    "2",
+    await old.inputValue("input[type=range]"),
+  );
+  await click(old, ".allPaths");
+  verify(
+    "upgrade",
+    "preserve and expand progress",
+    true,
+    (await old.locator(".progress p").first().innerText()).startsWith(
+      "1 of 150",
+    ),
+  );
+  await click(old, ".progress button", 0);
+  await title(old, 75);
+  for (const entry of [
+    terms[18],
+    terms[88],
+    commands[16],
+    commands[60],
+    commands[61],
+    commands[86],
+  ]) {
+    await click(old, ".search");
+    await old.fill(".find", entry.name);
+    await old.keyboard.press("Enter");
+    await title(old, entry.id);
+    verify("search closes", entry.name, 0, await old.locator("dialog").count());
+    verify(
+      "search",
+      entry.name,
+      String(entry.index),
+      await old.inputValue("input[type=range]"),
+    );
+  }
+  await old.fill(".prompt input", "whoami");
+  await click(old, ".prompt .primary");
+  verify(
+    "Linux",
+    "other command",
+    "lea",
+    await old.locator(".prompt pre").innerText(),
+  );
+  await click(old, ".prompt .textBtn");
+  await title(old, 90);
+  verify(
+    "Linux",
+    "opened matching command",
+    "1",
+    await old.inputValue("input[type=range]"),
+  );
+  await old.close();
   verify(
     "runtime",
     "console errors, page errors, remote asset calls",

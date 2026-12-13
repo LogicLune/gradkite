@@ -1779,3 +1779,669 @@ dialog > div {
     padding-right: 16px;
   }
 }
+/* Course directory and interactive workbenches */
+.railTop,
+.stepper,
+.prompt > div:first-of-type,
+.tty > div,
+.worked,
+.browserWindow > small,
+.allPaths {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.railTop {
+  justify-content: space-between;
+}
+aside {
+  padding-top: 20px;
+}
+.courses {
+  gap: 2px;
+  margin-top: 9px;
+}
+.courses button {
+  padding: 6px 12px;
+  min-height: 41px;
+  gap: 11px;
+}
+.allPaths {
+  font-size: 0.8rem;
+  color: var(--dark);
+  gap: 6px;
+  padding: 6px;
+}
+.allPaths svg {
+  width: 16px;
+  height: 16px;
+}
+.courseMark {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  flex: none;
+  background: #fff0e8;
+  color: #dd5227;
+}
+.courses .courseMark .lucide,
+.progress .courseMark .lucide {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+.mark5 {
+  background: #e4ddff;
+  color: #5e38d1;
+}
+.mark6 {
+  background: #303244;
+  color: white;
+}
+.mark7 {
+  background: #d5efff;
+  color: #1675b7;
+}
+.mark8 {
+  background: #d0f6ec;
+  color: #147967;
+}
+.rule {
+  margin-block: 16px;
+}
+.count,
+.railTop h2 {
+  white-space: nowrap;
+}
+aside .kicker {
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+}
+.knowledge,
+.liveWeb {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  width: 100%;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.studyArt {
+  background: linear-gradient(145deg, #f7f5ff, #efebff);
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 248px;
+  overflow: hidden;
+}
+.teaArt {
+  width: 96%;
+  max-width: 380px;
+}
+.steam {
+  animation: vapor 2.6s ease-in-out 3;
+}
+@keyframes vapor {
+  50% {
+    transform: translateY(-7px);
+    opacity: 0.45;
+  }
+}
+.definition {
+  padding-right: 10px;
+}
+.definition h2 {
+  font-size: clamp(1.55rem, 2.35vw, 2.15rem);
+  letter-spacing: -0.04em;
+  line-height: 1.13;
+}
+.definition p,
+.words span,
+.prompt p {
+  display: block;
+  margin-top: 10px;
+  line-height: 1.55;
+  color: #53536a;
+}
+.worked {
+  margin-top: 18px;
+  gap: 12px;
+  font-size: 0.97rem;
+  flex-wrap: wrap;
+}
+.worked svg {
+  width: 18px;
+  color: #77728b;
+}
+.worked strong {
+  background: var(--soft);
+  color: var(--dark);
+  border-radius: 8px;
+  padding: 6px 11px;
+  animation: enterLab 0.45s 0.28s both;
+}
+.stepper {
+  margin-top: 22px;
+  gap: 18px;
+}
+.stepper button:disabled {
+  opacity: 0.4;
+}
+.stepper .icon {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.stepper .textBtn {
+  font-size: 0.92rem;
+}
+.mapArt {
+  display: grid;
+  justify-items: center;
+  width: 94%;
+  text-align: center;
+  padding: 12px;
+  line-height: 1.4;
+  font-size: 0.94rem;
+}
+.mapInput,
+.mapOutput {
+  background: white;
+  padding: 10px 16px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px #4a32830b;
+  animation: enterLab 0.4s both;
+}
+.connector {
+  width: 2px;
+  height: 22px;
+  background: #ac90ff;
+  transform-origin: top;
+  animation: extendLab 0.23s 0.18s both;
+}
+.glyph {
+  background: var(--purple);
+  color: white;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  animation: enterLab 0.38s 0.3s both;
+}
+.glyph + .connector {
+  animation-delay: 0.54s;
+}
+.mapOutput {
+  color: #4526b2;
+  font-weight: 700;
+  animation-delay: 0.69s;
+}
+@keyframes enterLab {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes extendLab {
+  from {
+    transform: scaleY(0);
+  }
+}
+.reveal,
+.frame,
+.sql tr,
+.trip > div,
+.tty pre,
+.tensor span {
+  animation: enterLab 0.34s both;
+}
+.words {
+  display: grid;
+  margin-top: 20px;
+}
+.words button {
+  padding: 15px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.words span {
+  font-weight: 430;
+  margin-top: 3px;
+}
+.words button:hover,
+.words button[aria-pressed="true"] {
+  background: var(--soft);
+  border-radius: 10px;
+}
+.tty {
+  width: 100%;
+  color: #eeedf8;
+  background: #242337;
+  border-radius: 13px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-height: 230px;
+}
+.tty > div {
+  padding: 13px 21px;
+  background: #323148;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.tty > div span {
+  margin-left: auto;
+  color: #e0dcff;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+.tty pre,
+.tty p {
+  padding: 0 21px;
+  line-height: 1.55;
+}
+.tty pre,
+.prompt pre,
+.output pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.98rem;
+}
+.tty pre span {
+  color: #c4c3dd;
+  display: block;
+  margin-top: 8px;
+}
+.tty b {
+  color: #7cedc3;
+}
+.tty p {
+  margin-top: auto;
+  font-size: 0.92rem;
+  color: #c2b8fe;
+  padding-bottom: 19px;
+}
+.prompt {
+  margin-top: 21px;
+}
+.prompt label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  font-weight: 700;
+}
+.prompt small {
+  font-weight: 480;
+  color: var(--muted);
+}
+.prompt > div:first-of-type {
+  margin-top: 8px;
+  border: 1px solid #d9d8e4;
+  background: white;
+  padding: 6px 7px 6px 15px;
+  border-radius: 14px;
+}
+.prompt input {
+  flex: 1;
+  padding: 8px 0;
+  border: none;
+  font: 1rem monospace;
+}
+.prompt b {
+  color: var(--dark);
+}
+.prompt [role="status"] {
+  padding: 10px 16px;
+  background: var(--soft);
+  border-radius: 12px;
+  margin-top: 8px;
+}
+.prompt p {
+  margin: 3px 0;
+}
+.browserWindow {
+  border: 1px solid #dad7e8;
+  box-shadow: 0 9px 22px #3d228012;
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.browserWindow > small {
+  background: #f4f2fa;
+  color: #555269;
+  padding: 12px 16px;
+  gap: 6px;
+  font-weight: 600;
+}
+.browserWindow i {
+  height: 9px;
+  width: 9px;
+  background: #ff987d;
+  border-radius: 50%;
+}
+.browserWindow i:nth-child(2) {
+  background: #f5ba49;
+}
+.browserWindow i:last-child {
+  background: #5ec7a6;
+  margin-right: 10px;
+}
+.output b {
+  font-size: 1.22rem;
+}
+.output pre {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #584387;
+  background: #f6f3ff;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+.arrayBox {
+  width: 100%;
+  overflow: auto;
+}
+.tensor {
+  display: grid;
+  gap: 4px;
+  margin: auto;
+  width: fit-content;
+  max-width: 100%;
+}
+.tensor span {
+  padding: 9px 2px;
+  border-radius: 6px;
+  color: #493284;
+  min-width: 0;
+  font-size: 0.92rem;
+  text-align: center;
+  font-weight: 700;
+}
+.sql {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.sql th {
+  background: var(--soft);
+  color: var(--dark);
+}
+.sql td,
+.sql th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.trip {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  gap: 24px;
+}
+.trip > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  text-align: center;
+  color: #4d329f;
+  background: var(--soft);
+  padding: 20px 6px;
+  position: relative;
+  border-radius: 12px;
+  font-weight: 660;
+  overflow-wrap: anywhere;
+}
+.trip > div + div:before {
+  content: "→";
+  position: absolute;
+  left: -21px;
+  color: #70649b;
+}
+.trip > div:nth-child(2) {
+  animation-delay: 0.27s;
+}
+.trip > div:last-child {
+  animation-delay: 0.54s;
+  background: #d7f5ee;
+  color: #116b5d;
+}
+@media (max-width: 750px) {
+  .knowledge,
+  .liveWeb {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .teaArt {
+    width: auto;
+    height: 170px;
+    max-width: 100%;
+  }
+  .studyArt {
+    min-height: 170px;
+  }
+  .definition {
+    padding: 0;
+  }
+  .stepper,
+  .worked,
+  .definition p {
+    margin-top: 8px;
+  }
+  .mapArt {
+    font-size: 0.82rem;
+  }
+  .connector {
+    height: 12px;
+  }
+  .glyph {
+    width: 44px;
+    height: 44px;
+  }
+  .glyph svg {
+    width: 25px;
+  }
+  .mapInput,
+  .mapOutput {
+    padding: 7px 10px;
+  }
+  .prompt .primary {
+    padding-inline: 11px;
+  }
+  .tty pre,
+  .tty p {
+    padding-inline: 13px;
+    font-size: 0.87rem;
+  }
+  .trip {
+    font-size: 0.81rem;
+    gap: 19px;
+  }
+  .trip > div + div:before {
+    left: -16px;
+  }
+  .lab-terms .demoTop {
+    min-height: 0;
+  }
+  .tensor {
+    gap: 2px;
+  }
+  .tensor span {
+    padding: 6px 0;
+    font-size: 0.78rem;
+  }
+  .lab-shell .demoTop {
+    min-height: 0;
+  }
+}
+.termPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.termPicker button {
+  padding: 8px 12px;
+  border: 1px solid #e3e0ef;
+  border-radius: 9px;
+  background: white;
+  font-size: 0.92rem;
+}
+.termPicker button[aria-pressed="true"],
+.termPicker button:hover {
+  border-color: #c4b4ff;
+  background: var(--soft);
+  color: var(--dark);
+}
+.mapArt .connector {
+  height: 15px;
+}
+.miniBars,
+.miniRatio,
+.miniTable,
+.exchange {
+  background: #fff;
+  padding: 10px 14px;
+  border-radius: 12px;
+  display: flex;
+  gap: 7px;
+  align-items: end;
+  justify-content: center;
+}
+.miniBars {
+  height: 92px;
+  position: relative;
+}
+.miniBars div {
+  width: 18px;
+  border-radius: 4px 4px 0 0;
+  background: var(--purple);
+  animation: extendLab 0.5s both;
+  transform-origin: bottom;
+  position: relative;
+}
+.miniBars b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -17px;
+  font-size: 12px;
+}
+.miniBars span {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  border-bottom: 2px dashed #ec7b30;
+  color: #a6490e;
+  font-size: 11px;
+  text-align: left;
+  font-weight: 700;
+  animation: enterLab 0.3s 0.6s both;
+}
+.miniRatio {
+  display: grid;
+  gap: 4px;
+}
+.miniRatio span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  animation: enterLab 0.3s both;
+}
+.miniRatio:has(:nth-child(80)) {
+  gap: 2px;
+}
+.miniRatio:has(:nth-child(80)) span {
+  width: 7px;
+  height: 7px;
+}
+.miniTable {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  font-size: 12px;
+  padding: 7px;
+}
+.miniTable span {
+  padding: 2px 10px;
+  animation: enterLab 0.32s both;
+}
+.miniTable span:nth-child(-n + 3) {
+  font-weight: 700;
+  color: var(--dark);
+}
+.miniTable .markedCell {
+  background: #e4deff;
+  font-weight: 700;
+  color: var(--dark);
+}
+.exchange {
+  align-items: center;
+  color: var(--dark);
+  padding: 15px;
+}
+.exchange span {
+  width: 92px;
+  border-top: 2px dotted #a391ed;
+  position: relative;
+}
+.exchange span:before {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background: var(--purple);
+  border-radius: 50%;
+  top: -6px;
+  left: 1%;
+  animation: sendExample 1.05s ease-in-out 0.21s 2 alternate both;
+}
+@keyframes sendExample {
+  to {
+    left: 89%;
+    background: #cf611f;
+  }
+}
+
+.exampleSetting select {
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.lab-web .output pre {
+  color: #382174;
+  background: #f7f5ff;
+}
+.lab-web .output {
+  animation: slideText 0.34s both;
+}
+@keyframes slideText {
+  from {
+    transform: translateY(6px);
+  }
+}
+.miniBars span {
+  bottom: auto;
+}
+@media (max-width: 750px) {
+  .lab-matrix .arrayBox {
+    padding-block: 2px;
+  }
+  .lab-matrix .tensor {
+    grid-auto-rows: minmax(26px, auto);
+  }
+}

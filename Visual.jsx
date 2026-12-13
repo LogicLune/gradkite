@@ -1,3 +1,4 @@
+import Experiment from "./Experiments.jsx";
 import React from "react";
 import { ArrowRight, Monitor, Server, Braces } from "lucide-react";
 import { House } from "./Art.jsx";
@@ -483,6 +484,7 @@ function API({ item: I, id }) {
             <b>{method}</b> {url}
           </code>
           {body && <code>{body}</code>}
+          {id === 56 && <code>X-Demo: {I.v}</code>}
         </div>
         <div>
           <small>Response</small>
@@ -501,6 +503,7 @@ function API({ item: I, id }) {
           <code>
             {status === 422 ? json.detail[0].msg : JSON.stringify(json)}
           </code>
+          {id === 56 && <code>X-Demo: {json.tag}</code>}
         </div>
       </div>
       {id === 33 && (
@@ -542,6 +545,9 @@ function Pixels({ values, caption, crop }) {
 }
 function Illustration(props) {
   const { id, item, lesson } = props;
+  if (lesson.kind === "api") return <API item={item} id={id} />;
+  if (lesson.kind)
+    return <Experiment {...props} Curve={Curve} Bars={Bars} Pixels={Pixels} />;
   if (id === 0) return <Price {...props} />;
   if (id >= 24 && id < 36) return <API item={item} id={id} />;
   return (

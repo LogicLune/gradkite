@@ -32,34 +32,58 @@ import {
 } from "lucide-react";
 import { Logo, CourseIcon, Avatar } from "./Art.jsx";
 import { Drill } from "./Drill.jsx";
-import Illustration, { n } from "./Visual.jsx";
-import lessons from "./lessons.json" with { type: "json" };
-const courses = ["Scikit-learn", "Deep Learning", "FastAPI", "Computer Vision"];
+import Illustration from "./Visual.jsx";
+import {
+  lessons,
+  courses,
+  course,
+  paths,
+  order,
+  sequence,
+  number,
+  before,
+  after,
+  terms,
+  commands,
+  position,
+  sample,
+} from "./catalog.mjs";
+import { Terminal, WordList } from "./Experiments.jsx";
+import { Library, BookA } from "lucide-react";
 const libraries = [
   "scikit-learn",
   "torch",
   "fastapi httpx2 scikit-learn",
   "numpy opencv-python-headless",
+  "torch",
+  "",
+  "",
+  "",
+  "fastapi httpx2",
 ];
-const course = (i) => Math.floor(i / 12);
-const number = (i) => String((i % 12) + 1).padStart(2, "0");
 const array = (k) => Array.from({ length: k }, (_, i) => i);
 const key = "gradkite-1";
 let blocked = false,
   initial = {
-    last: 0,
+    last: sequence[0],
     saved: [],
     done: [],
     values: {},
-    recent: [0, 12, 24, 36],
+    recent: paths.map((p) => p[0]),
     choices: {},
     hits: [],
     tabs: {},
   };
 try {
   const a = JSON.parse(localStorage.getItem(key));
-  if (a?.recent?.length === 4 && a.saved instanceof Array && lessons[a.last])
-    initial = { ...initial, ...a };
+  if (Array.isArray(a?.recent) && Array.isArray(a.saved) && lessons[a.last])
+    initial = {
+      ...initial,
+      ...a,
+      recent: paths.map((path, i) =>
+        path.includes(a.recent[i]) ? a.recent[i] : path[0],
+      ),
+    };
 } catch {
   blocked = true;
 }
@@ -73,8 +97,6 @@ function read() {
 }
 const toggle = (a, v) => (a.includes(v) ? a.filter((x) => x !== v) : [...a, v]);
 const union = (a, v) => (a.includes(v) ? a : [...a, v]);
-const fmt = (v, L) =>
-  n(v) + (L.unit === "%" ? "%" : L.unit ? " " + L.unit : "");
 function Dialog({ close, cls, title, children }) {
   const box = useRef();
   useLayoutEffect(() => {
@@ -108,34 +130,42 @@ function Dialog({ close, cls, title, children }) {
     </dialog>
   );
 }
-function Outline({ id, S, go }) {
+function Outline({ id, S, go, showAll }) {
   const c = course(id),
-    rows = array(12).map((k) => c * 12 + k),
+    rows = paths[c],
     count = rows.filter((i) => S.done.includes(i)).length;
   return (
     <>
-      <h2 className="kicker">Courses</h2>
+      <div className="railTop">
+        <h2 className="kicker">Courses</h2>
+        <button className="allPaths" onClick={showAll}>
+          <Library />
+          Overview
+        </button>
+      </div>
       <div className="courses">
-        {courses.map((name, i) => (
+        {order.map((i) => (
           <button
-            key={name}
+            key={courses[i]}
             className={i === c ? "active" : ""}
             aria-pressed={i === c}
             onClick={() => go(S.recent[i])}
           >
             <CourseIcon c={i} />
-            {name}
+            {courses[i]}
             {i === c && <ChevronRight />}
           </button>
         ))}
       </div>
       <div className="rule" />
       <div className="between">
-        <h2 className="kicker">Lessons</h2>
-        <span className="count">{count} / 12</span>
+        <h2 className="kicker">{courses[c]}</h2>
+        <span className="count">
+          {count} / {rows.length}
+        </span>
       </div>
       <div className="track">
-        <i style={{ width: (count / 12) * 100 + "%" }} />
+        <i style={{ width: (count / rows.length) * 100 + "%" }} />
       </div>
       <div className="outline">
         {rows.map((i) => (
@@ -175,10 +205,14 @@ function Demo({ id, I, change, full, toggleFull }) {
         }
         change(I + 1);
       },
-      Math.max(155, Math.min(1150, 7300 / end)),
+      L.kind === "terms" || L.kind === "shell"
+        ? 6300
+        : L.kind === "web"
+          ? 3500
+          : Math.max(155, Math.min(1650, 7300 / end)),
     );
     return () => clearTimeout(timer);
-  }, [play, I, end, change]);
+  }, [play, I, end, change, L.kind]);
   useEffect(() => {
     const stop = () => {
       if (document.hidden) setPlay(false);
@@ -192,7 +226,9 @@ function Demo({ id, I, change, full, toggleFull }) {
   };
   return (
     <section
-      className={"demo " + (id === 0 ? "priceDemo" : "")}
+      className={
+        "demo " + (id === 0 ? "priceDemo" : L.kind ? "lab-" + L.kind : "")
+      }
       aria-label="Interactive example"
     >
       <div className="demoTop">
@@ -213,7 +249,7 @@ function Demo({ id, I, change, full, toggleFull }) {
         <div className="range">
           <div className="between">
             <label htmlFor={lever}>{L.label}</label>
-            <output htmlFor={lever}>{fmt(item.v, L)}</output>
+            <output htmlFor={lever}>{position(L, item)}</output>
           </div>
           <input
             id={lever}
@@ -222,7 +258,7 @@ function Demo({ id, I, change, full, toggleFull }) {
             max={end}
             step="1"
             value={I}
-            aria-valuetext={fmt(item.v, L)}
+            aria-valuetext={position(L, item)}
             style={{ "--progress": (100 * I) / end + "%" }}
             onChange={(e) => move(+e.target.value)}
           />
@@ -257,7 +293,7 @@ function Demo({ id, I, change, full, toggleFull }) {
 function Code({ L, item, c, change, I }) {
   const [notice, notify] = useState(null),
     pre = useRef();
-  const code = L.code.replaceAll("@v", String(item.v));
+  const code = sample(L, item);
   const status = notice?.code === code ? notice.text : "";
   const set = (text) => notify({ code, text });
   async function copy() {
@@ -281,20 +317,26 @@ function Code({ L, item, c, change, I }) {
   }, [notice]);
   return (
     <div className="copy">
-      <p>Each result was calculated in Python and saved for offline use.</p>
+      <p>
+        {L.kind === "shell"
+          ? "These are simulated Bash commands. Practice here to keep your own files untouched."
+          : L.kind === "web"
+            ? "Change the example to compare the source with the preview."
+            : "Each result was calculated in Python and saved for offline use."}
+      </p>
       <label className="exampleSetting">
         {L.label}
         <select value={I} onChange={(e) => change(+e.target.value)}>
           {L.items.map((a, j) => (
             <option key={a.v} value={j}>
-              {fmt(a.v, L)}
+              {L.kind === "shell" ? a.name : position(L, a)}
             </option>
           ))}
         </select>
       </label>
       <div className="code">
         <div className="between">
-          <span>Python</span>
+          <span>{L.language || "Python"}</span>
           <button onClick={copy}>
             {status ? <Check /> : <Copy />}
             {status || "Copy code"}
@@ -328,25 +370,32 @@ function Code({ L, item, c, change, I }) {
       </div>
       <h2>How it works</h2>
       <ol>
-        {L.steps.map((t) => (
+        {(L.kind === "web"
+          ? [L.idea, item.result, L.why]
+          : L.kind === "shell"
+            ? [L.idea, item.meaning, L.steps[2]]
+            : L.steps
+        ).map((t) => (
           <li key={t}>{t}</li>
         ))}
       </ol>
-      <details>
-        <summary>New to Python?</summary>
-        <p>
-          Read from the top. <b>import</b> brings in tools. The equals sign
-          stores a value under a name. Square brackets hold a list or pick an
-          item, starting at index zero. Parentheses call a function. A dot
-          selects something a tool can do. Indented lines belong to the line
-          above. <b>print</b> shows the result.
-        </p>
-        <p>
-          To try edits on your computer, use a separate Python environment with{" "}
-          <b>{libraries[c]}</b>. Save the example as <b>lesson.py</b> and run{" "}
-          <b>python lesson.py</b> there. The included app needs no setup.
-        </p>
-      </details>
+      {!L.language && (
+        <details>
+          <summary>New to Python?</summary>
+          <p>
+            Read from the top. <b>import</b> brings in tools. The equals sign
+            stores a value under a name. Square brackets hold a list or pick an
+            item, starting at index zero. Parentheses call a function. A dot
+            selects something a tool can do. Indented lines belong to the line
+            above. <b>print</b> shows the result.
+          </p>
+          <p>
+            To try edits on your computer, use a separate Python environment
+            with <b>{libraries[c]}</b>. Save the example as <b>lesson.py</b> and
+            run <b>python lesson.py</b> there. The included app needs no setup.
+          </p>
+        </details>
+      )}
     </div>
   );
 }
@@ -366,7 +415,13 @@ function Practice({ S, id, I, patch, next, learn }) {
     <div className="practice">
       {!ok ? (
         <div className="between">
-          <p>Set the slider to match the goal, then check your result.</p>
+          <p>
+            {L.kind === "shell"
+              ? "Type the matching command or select it with the slider."
+              : L.kind === "terms"
+                ? "Select the term that matches the clue."
+                : "Set the slider to match the goal, then check your result."}
+          </p>
           <button
             className="primary"
             onClick={() =>
@@ -381,7 +436,11 @@ function Practice({ S, id, I, patch, next, learn }) {
       ) : (
         <>
           <div className="success">
-            <CheckCheck /> Goal reached at {fmt(L.goal, L)}
+            <CheckCheck /> Goal reached at{" "}
+            {position(
+              L,
+              L.items.find((a) => a.v === L.goal),
+            )}
           </div>
           <h2>{L.question}</h2>
           {array(3).map((j) => (
@@ -409,7 +468,17 @@ function Practice({ S, id, I, patch, next, learn }) {
       )}
       {!ok && S.attempt === id && (
         <p className="hint" role="status">
-          Try a {v < L.goal ? "higher" : "lower"} setting. {L.steps[1]}
+          {L.kind === "terms" || L.kind === "shell" || L.kind === "web" ? (
+            v < L.goal ? (
+              "Try a later example."
+            ) : (
+              "Try an earlier example."
+            )
+          ) : (
+            <>
+              Try a {v < L.goal ? "higher" : "lower"} setting. {L.steps[1]}
+            </>
+          )}
         </p>
       )}
       {done && <Drill {...{ S, id, patch, L }} />}
@@ -442,7 +511,7 @@ function Practice({ S, id, I, patch, next, learn }) {
         </button>
         {done && (
           <button className="primary" onClick={next}>
-            {id === 47 ? "View progress" : "Next lesson"}
+            {after(id) === undefined ? "View progress" : "Next lesson"}
             <ArrowRight />
           </button>
         )}
@@ -480,7 +549,8 @@ function App() {
     );
   };
   const launch = useCallback((t) => {
-    opener.current = document.activeElement;
+    if (!document.querySelector("dialog[open]"))
+      opener.current = document.activeElement;
     if (t === "full") expand(true);
     else show(t);
   }, []);
@@ -554,8 +624,11 @@ function App() {
         tabs.current?.scrollIntoView({ block: "start" });
     });
   };
-  const next = () => (id === 47 ? launch("progress") : go(id + 1, "learn"));
-  const outline = <Outline S={S} id={id} go={go} />;
+  const next = () =>
+    after(id) === undefined ? launch("progress") : go(after(id), "learn");
+  const outline = (
+    <Outline S={S} id={id} go={go} showAll={() => launch("progress")} />
+  );
   const rows = (ids) => (
     <div className="results">
       {ids.map((i) => (
@@ -572,6 +645,32 @@ function App() {
       ))}
     </div>
   );
+  const pickEntry = (entry) => {
+    const dest = entry.id;
+    patch({
+      values: { ...S.values, [dest]: entry.index },
+      tabs: { ...S.tabs, [dest]: "concept" },
+      attempt: null,
+    });
+    go(dest, "learn");
+  };
+  const termMatches = q.trim()
+    ? [...terms, ...commands]
+        .filter((t) =>
+          (t.name + " " + (t.id < 90 ? t.meaning : ""))
+            .toLowerCase()
+            .includes(q.trim().toLowerCase()),
+        )
+        .sort(
+          (a, b) =>
+            Number(b.name === q.trim()) - Number(a.name === q.trim()) ||
+            Number(b.name.toLowerCase() === q.trim().toLowerCase()) -
+              Number(a.name.toLowerCase() === q.trim().toLowerCase()) ||
+            Number(b.name.toLowerCase().startsWith(q.trim().toLowerCase())) -
+              Number(a.name.toLowerCase().startsWith(q.trim().toLowerCase())),
+        )
+        .slice(0, 12)
+    : [];
   const results = lessons
     .map((l, i) =>
       [courses[course(i)], l.title, l.summary, l.idea, l.code]
@@ -581,7 +680,8 @@ function App() {
         ? i
         : -1,
     )
-    .filter((i) => i >= 0);
+    .filter((i) => i >= 0)
+    .sort((a, b) => sequence.indexOf(a) - sequence.indexOf(b));
   const demo = (
     <Demo
       {...{ id, I, change, full }}
@@ -686,12 +786,22 @@ function App() {
                     <i />
                     <span>
                       <Clock3 />
-                      {id % 12 === 11 ? 12 : 5 + Math.floor((id % 12) / 3)} min
+                      {L.title.startsWith("Project")
+                        ? 12
+                        : 5 +
+                          Math.min(
+                            4,
+                            Math.floor((Number(number(id)) - 1) / 3),
+                          )}{" "}
+                      min
                     </span>
                     <i />
                     <span>
                       <ChartNoAxesColumn />
-                      {id % 12 < 6 ? "Beginner" : "Intermediate"}
+                      {c === 5 ||
+                      Number(number(id)) <= Math.ceil(paths[c].length / 2)
+                        ? "Beginner"
+                        : "Intermediate"}
                     </span>
                   </div>
                   <button
@@ -726,6 +836,9 @@ function App() {
                 ) : (
                   demo
                 )}
+                {L.kind === "shell" && !full && (
+                  <Terminal key={id} id={id} change={change} pick={pickEntry} />
+                )}
                 {practice ? (
                   <Practice
                     {...{ S, id, I, patch, next }}
@@ -737,7 +850,11 @@ function App() {
                       <div className="tabs">
                         {[
                           ["concept", Lightbulb, "Concept"],
-                          ["code", CodeXml, "Code example"],
+                          [
+                            "code",
+                            L.kind === "terms" ? BookA : CodeXml,
+                            L.kind === "terms" ? "All terms" : "Code example",
+                          ],
                         ].map(([t, I, s]) => (
                           <button
                             key={t}
@@ -760,10 +877,37 @@ function App() {
                     </div>
                     {tab === "concept" ? (
                       <article className="copy">
-                        <h2>How it works</h2>
-                        <p>{L.idea}</p>
-                        <h2>Why it matters</h2>
-                        <p>{L.why}</p>
+                        <h2>
+                          {L.kind === "terms"
+                            ? "In this lesson"
+                            : "How it works"}
+                        </h2>
+                        {L.kind === "terms" ? (
+                          <div className="termPicker">
+                            {L.items.map((t, j) => (
+                              <button
+                                key={t.name}
+                                aria-pressed={I === j}
+                                onClick={() => {
+                                  change(j);
+                                  document
+                                    .querySelector(".demo")
+                                    ?.scrollIntoView({ block: "center" });
+                                }}
+                              >
+                                {t.name}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <p>{L.idea}</p>
+                        )}
+                        <h2>
+                          {L.kind === "shell"
+                            ? "What this command does"
+                            : "Why it matters"}
+                        </h2>
+                        <p>{L.kind === "shell" ? item.meaning : L.why}</p>
                         <button
                           className="textBtn"
                           onClick={() => {
@@ -772,10 +916,25 @@ function App() {
                           }}
                         >
                           <CodeXml />
-                          See the Python example
+                          {L.kind === "terms"
+                            ? "Explore this lesson’s terms"
+                            : L.language
+                              ? "See the example"
+                              : "See the Python example"}
                           <ArrowRight />
                         </button>
                       </article>
+                    ) : L.kind === "terms" ? (
+                      <WordList
+                        L={L}
+                        I={I}
+                        pick={(j) => {
+                          change(j);
+                          document
+                            .querySelector(".demo")
+                            ?.scrollIntoView({ block: "center" });
+                        }}
+                      />
                     ) : (
                       <Code
                         key={id}
@@ -787,15 +946,20 @@ function App() {
                       />
                     )}
                     <div className="between bottom">
-                      {id > 0 ? (
-                        <button className="textBtn" onClick={() => go(id - 1)}>
+                      {before(id) !== undefined ? (
+                        <button
+                          className="textBtn"
+                          onClick={() => go(before(id))}
+                        >
                           <ArrowLeft /> Previous
                         </button>
                       ) : (
                         <span />
                       )}
                       <button className="textBtn" onClick={next}>
-                        {id === 47 ? "View progress" : "Next lesson"}
+                        {after(id) === undefined
+                          ? "View progress"
+                          : "Next lesson"}
                         <ArrowRight />
                       </button>
                     </div>
@@ -828,29 +992,34 @@ function App() {
             outline
           ) : modal === "progress" ? (
             <div className="progress">
-              <p>{S.done.length} of 48 practice challenges complete</p>
-              {courses.map((name, i) => {
+              <p>
+                {S.done.length} of {lessons.length} practice challenges complete
+              </p>
+              {order.map((i) => {
                 const count = S.done.filter((x) => course(x) === i).length;
                 return (
                   <button
-                    key={name}
+                    key={courses[i]}
                     onClick={() =>
                       go(
-                        array(12)
-                          .map((j) => i * 12 + j)
-                          .find((j) => !S.done.includes(j)) ?? i * 12,
+                        paths[i].find((j) => !S.done.includes(j)) ??
+                          paths[i][0],
                         "learn",
                       )
                     }
                   >
                     <div className="between">
                       <CourseIcon c={i} />
-                      <b>{name}</b>
-                      <span>{count} / 12</span>
+                      <b>{courses[i]}</b>
+                      <span>
+                        {count} / {paths[i].length}
+                      </span>
                       <ChevronRight />
                     </div>
                     <div className="track">
-                      <i style={{ width: (count / 12) * 100 + "%" }} />
+                      <i
+                        style={{ width: (count / paths[i].length) * 100 + "%" }}
+                      />
                     </div>
                   </button>
                 );
@@ -868,18 +1037,40 @@ function App() {
                 className="find"
                 type="search"
                 aria-label="Find a lesson"
-                placeholder="Try “tensors” or “FastAPI”"
+                placeholder="Find lessons, terms or commands"
                 value={q}
                 onChange={(e) => query(e.target.value)}
                 autoFocus
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && results.length)
-                    go(results[0], "learn");
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (termMatches.length) pickEntry(termMatches[0]);
+                    else if (results.length) go(results[0], "learn");
+                  }
                 }}
               />
+              {termMatches.length > 0 && (
+                <div className="results hits">
+                  {termMatches.map((t) => (
+                    <button
+                      key={t.id + "-" + t.index}
+                      onClick={() => pickEntry(t)}
+                    >
+                      <BookA />
+                      <div>
+                        {t.name}
+                        <small>
+                          {courses[course(t.id)]} · {lessons[t.id].title}
+                        </small>
+                      </div>
+                      <ChevronRight />
+                    </button>
+                  ))}
+                </div>
+              )}
               {results.length ? (
                 rows(results)
-              ) : (
+              ) : termMatches.length ? null : (
                 <p>No matching lessons. Try a shorter word.</p>
               )}
             </>

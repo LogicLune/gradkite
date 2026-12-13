@@ -75,14 +75,25 @@ const special = {
   47: "1",
 };
 export function Drill({ S, patch, id, L }) {
-  const [marker, task] = drills[id],
-    token = special[id] ?? marker.replace(/^\./, "");
-  const line = L.code
-    .replaceAll("@v", String(L.goal))
-    .split("\n")
-    .find((s) => s.includes(marker))
-    .trim();
-  const at = line.indexOf(marker) + marker.indexOf(token);
+  const [marker, basic] = drills[id] || ["", ""],
+    token = L.drill?.[1] ?? special[id] ?? marker.replace(/^\./, "");
+  const task = L.drill
+    ? L.kind === "terms"
+      ? L.task
+      : L.kind === "shell"
+        ? L.task
+        : "Complete this line from the worked example."
+    : basic;
+  const line = L.drill
+    ? L.drill.join("")
+    : L.code
+        .replaceAll("@v", String(L.goal))
+        .split("\n")
+        .find((s) => s.includes(marker))
+        .trim();
+  const at = L.drill
+    ? L.drill[0].length
+    : line.indexOf(marker) + marker.indexOf(token);
   const value = S.drafts?.[id] ?? "",
     verdict = S.score?.[id];
   return (
@@ -90,11 +101,26 @@ export function Drill({ S, patch, id, L }) {
       className="drill"
       onSubmit={(e) => {
         e.preventDefault();
-        patch({ score: { ...S.score, [id]: value.trim() === token } });
+        patch({
+          score: {
+            ...S.score,
+            [id]:
+              L.kind === "terms"
+                ? value.trim().toLowerCase() === token.toLowerCase()
+                : value.trim() === token,
+          },
+        });
       }}
     >
       <h2>
-        <CodeXml /> Python practice
+        <CodeXml />{" "}
+        {L.kind === "terms"
+          ? "Recall the term"
+          : L.kind === "shell"
+            ? "Command recall"
+            : L.kind === "web"
+              ? "Code practice"
+              : "Python practice"}
       </h2>
       <p>{task}</p>
       <div className="snippet">
@@ -102,7 +128,13 @@ export function Drill({ S, patch, id, L }) {
           {line.slice(0, at)}
           <input
             type="text"
-            aria-label="Missing Python code"
+            aria-label={
+              L.kind === "terms"
+                ? "Missing term"
+                : L.kind === "shell"
+                  ? "Missing command"
+                  : "Missing code"
+            }
             required
             value={value}
             autoComplete="off"
@@ -121,15 +153,20 @@ export function Drill({ S, patch, id, L }) {
         </code>
       </div>
       <button className="textBtn" type="submit">
-        Check code <Check />
+        {L.kind === "terms"
+          ? "Check term"
+          : L.kind === "shell"
+            ? "Check command"
+            : "Check code"}{" "}
+        <Check />
       </button>
       {verdict != null && (
         <p role="status" className={verdict ? "success" : "warning"}>
           {verdict
-            ? "Correct. This matches the Python example."
+            ? "Correct. This matches the example."
             : "Try again. The missing part starts with “" +
               token[0] +
-              "”. Check the code example for exact spelling."}
+              "”. Check the example for the exact spelling."}
         </p>
       )}
     </form>
