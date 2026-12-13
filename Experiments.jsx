@@ -376,7 +376,7 @@ export function WordList({ L, I, pick }) {
     </div>
   );
 }
-export function Terminal({ id, change, pick }) {
+export function Terminal({ id, change, pick, I }) {
   const promptID = useId(),
     [input, setInput] = useState(""),
     [answer, setAnswer] = useState(null);
@@ -413,7 +413,7 @@ export function Terminal({ id, change, pick }) {
           Run <ArrowRight />
         </button>
       </div>
-      {answer !== null && (
+      {answer !== null && (answer?.id !== id || answer.index === I) && (
         <div role="status">
           {answer ? (
             <>

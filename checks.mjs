@@ -5,6 +5,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import axe from "axe-core";
+import guides from "./guides.json" with { type: "json" };
 import {
   lessons,
   course,
@@ -37,6 +38,8 @@ function verify(location, check, expected, actual) {
 }
 for (const f of [
   "App.jsx",
+  "Concept.jsx",
+  "guides.json",
   "Art.jsx",
   "Visual.jsx",
   "Drill.jsx",
@@ -105,6 +108,33 @@ for (const l of lessons.filter((l) => l.language === "JavaScript")) {
     verify(l.title, "JS output " + item.v, item.result, value);
   }
 }
+verify("guides", "one per lesson", lessons.length, guides.length);
+verify(
+  "guides",
+  "all Linux examples",
+  120,
+  guides.flatMap((g) => g.choices || []).length,
+);
+for (const k of ["what", "why", "example", "other"]) {
+  const values = guides.flatMap((g) =>
+    g[k] ? [g[k]] : g.choices.map((item) => item[k]),
+  );
+  verify(
+    "guides",
+    k + " unique explanations",
+    values.length,
+    new Set(values).size,
+  );
+  verify(
+    "guides",
+    k + " has text and paired inline code",
+    true,
+    values.every(
+      (t) =>
+        t?.length > 35 && t.split(String.fromCharCode(96)).length % 2 === 1,
+    ),
+  );
+}
 const b = await chromium.launch({
   executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
 });
@@ -163,7 +193,7 @@ const wide = async (p, label) =>
       if (document.documentElement.scrollWidth > innerWidth + 1)
         errors.push("page");
       for (const el of document.querySelectorAll(
-        "main button, .snippet,.cells, .bars, .range, .demoTop, .code pre, .visual, .estimate, .number,.api, .sliders, .http, dialog, .chartArea, h1, .bar, nav",
+        "main button, .guide, .guide p, .guide li, .workedExample, .simAnswer pre, .trace, .guide code.command, .snippet,.cells, .bars, .range, .demoTop, .code pre, .visual, .estimate, .number,.api, .sliders, .http, dialog, .chartArea, h1, .bar, nav",
       ))
         if (el.scrollWidth > el.clientWidth + 3)
           errors.push(el.className || el.tagName);
@@ -378,14 +408,14 @@ try {
     if (
       [
         1, 3, 6, 7, 11, 12, 13, 19, 24, 28, 33, 35, 36, 46, 48, 49, 50, 54, 57,
-        63, 68, 74, 76, 90, 95, 119, 120, 126, 131, 135, 144, 149,
+        63, 68, 74, 76, 90, 92, 95, 119, 120, 126, 131, 135, 144, 149,
       ].includes(i)
     ) {
       await audit(p, loc);
       await snap(p, "lesson" + i);
     }
     const cases = await p.evaluate(
-      async ({ l, start, goal }) => {
+      async ({ l, start, goal, guide, id }) => {
         const list = [],
           one = (q) => document.querySelector(q),
           press = (q) => one(q).click(),
@@ -402,6 +432,30 @@ try {
         }
         function test(label, want, got) {
           list.push([label, want, got]);
+        }
+        const plain = (t) => t.replaceAll(String.fromCharCode(96), "");
+        const compare = (g, n) => {
+          const steps = [...document.querySelectorAll(".walk li,.singleStep")]
+            .map((node) => node.textContent)
+            .join("\n");
+          test("worked example " + n, plain(g.example), steps);
+          test("different method " + n, plain(g.other), text(".secondWay p"));
+        };
+        press(".readGuide");
+        await wait();
+        test("concept content", plain(guide.what), text(".guide .idea"));
+        test("why needed", plain(guide.why), text(".guide .purpose"));
+        if (l.kind !== "shell") {
+          compare(guide, 1);
+          set(goal);
+          await wait();
+          press(".tryDemo");
+          await wait();
+          test(
+            "load worked example",
+            String(start),
+            one("input[type=range]").value,
+          );
         }
         if (l.kind === "terms") {
           test(
@@ -424,7 +478,7 @@ try {
           press(".stepper button");
           await wait();
           test("previous term", l.items[0].name, text(".definition h2"));
-        } else test("concept content", l.idea, text(".copy p"));
+        }
         if (l.kind === "shell") {
           const submit = async (value) => {
             const field = one(".prompt input");
@@ -443,8 +497,47 @@ try {
             true,
             !!text(".prompt p")?.includes("exact command"),
           );
-          for (const item of l.items) {
+          for (const [index, item] of l.items.entries()) {
+            const sel = one(".pickCommand select");
+            sel.value = String(index);
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+            await wait();
+            test(
+              "chosen command " + index,
+              item.example,
+              text(".commandLine code"),
+            );
+            test(
+              "simulation in guide " + index,
+              item.result,
+              text(".simAnswer pre"),
+            );
+            compare(guide.choices[index], index);
+            if (id === 92) {
+              if (index !== 0) {
+                press(".pathAction");
+                await wait();
+                test("silent move " + index, true, !!one(".pathConsole span"));
+              }
+              press(".pathAction");
+              await wait();
+              test(
+                "second route " + index,
+                item.result,
+                text(".pathConsole pre"),
+              );
+              press(".pathAction");
+              await wait();
+              test("restart path " + index, false, !!one(".pathConsole pre"));
+            }
+            set((index + 1) % 4);
+            await wait();
             await submit(item.example);
+            test(
+              "terminal and explanation stay in sync " + index,
+              String(index),
+              one(".pickCommand select").value,
+            );
             test("simulation " + item.v, item.result, text(".prompt pre"));
             test(
               "command changes slider",
@@ -468,6 +561,12 @@ try {
         test("expand view", true, !!one("dialog.full"));
         press("dialog .dialogHead button");
         await wait();
+        press(".guideActions button");
+        await wait();
+        test("open relevant source", true, !!one(".code,.words"));
+        press(".readGuide");
+        await wait();
+        test("return to concept", true, !!one(".guide .purpose"));
         press(".tabs button:last-child");
         await wait();
         for (let [j, item] of l.items.entries()) {
@@ -588,7 +687,7 @@ try {
         test("concept restored", true, !!one("article"));
         return list;
       },
-      { l, start, goal },
+      { l, start, goal, guide: guides[i], id: i },
     );
     cases.forEach((args) => verify(loc, ...args));
     await activate(p, ".bar .primary");
@@ -788,6 +887,20 @@ try {
     await m.evaluate((i) => (location.hash = "#learn/" + i), i);
     await title(m, i);
     await wide(m, "320px " + i);
+    if (i === 92) {
+      await m.tap(".readGuide");
+      await m.selectOption(".pickCommand select", "1");
+      await m.tap(".pathAction");
+      await m.tap(".pathAction");
+      verify(
+        "phone",
+        "two-part move reaches root",
+        "/",
+        await m.locator(".pathConsole pre").innerText(),
+      );
+      await wide(m, "320px path simulation");
+      await snap(m, "separate-commands");
+    }
     if ([6, 9, 21, 23].includes(i)) {
       const gap = await m.evaluate(
         () =>

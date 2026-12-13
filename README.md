@@ -38,6 +38,19 @@ GradKite has **150 lessons, 9 courses and 8 guided projects**. Begin with Genera
 3. Open **Practice**. Reach the target and press **Check result**. Answer the question to earn a checkmark. Finish by typing the missing term, command or code.
 4. Open **Overview** or the avatar to continue a course. On phones, use the menu button for the lesson list.
 
+## Understand each step
+
+Select **Read concept** below a title to go straight to the explanation. Each of the 150 lessons defines the idea, gives a reason to use it, works through an example and explains an alternative. **Show in demo** loads the starting values used in a worked example. For Linux, the command menu changes the walkthrough and the alternative together.
+
+In [Find Your Location](https://logiclune.github.io/gradkite/#learn/92), choose `cd / && pwd` and compare the combined command with the two-step simulation. First predict which folder will be printed. Then try it and check where the highlighted folder ends up.
+
+<details>
+<summary>Preview the Linux explanation</summary>
+
+![GradKite explains folder addresses, shows the path to the root folder and breaks the command into three parts.](docs/lesson-explained.png)
+
+</details>
+
 ## What runs on your device
 
 - **General Knowledge** includes 127 searchable terms with definitions and worked examples. Animations can be paused and stepped through.
@@ -79,6 +92,7 @@ The **examples** folder has a ready-to-edit Python file for each Python lesson, 
 ## Source guide
 
 - App.jsx handles navigation, persistence, playback, questions and examples.
+- Concept.jsx renders the explanations in guides.json, including a walkthrough for each Linux example.
 - Visual.jsx renders the plots, diagrams and pixel experiments.
 - Art.jsx contains the original vector artwork. Drill.jsx checks the recall exercises.
 - catalog.mjs assembles course paths. It keeps routes and previous progress stable.

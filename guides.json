@@ -1,0 +1,1382 @@
+[
+  {
+    "what": "Linear regression uses a straight line to estimate a number. Here, you give it a home’s size and it estimates the price. It finds the line with the smallest total squared error across past sales.",
+    "why": "You have past sales but no sale price for a new home. The line gives you a starting estimate and shows how much the estimate changes with floor area. Real prices also depend on location and condition.",
+    "example": "Start with the line’s base price of $50,000. Multiply 1,800 square feet by $150 to get $270,000.\nAdd the base price to get $320,000. An extra 100 square feet moves the estimate up $15,000.",
+    "other": "Find three sold homes closest in size and average their prices. This follows local changes better when a straight line is a poor fit, but depends on having nearby sales."
+  },
+  {
+    "what": "A training set contains examples a model learns from. A test set contains examples you hold back until the model is ready.",
+    "why": "Testing a student with the exact questions they memorized can hide gaps. A model can also remember examples and do badly on new ones.",
+    "example": "Shuffle 20 rows using the fixed random seed. Set four aside for the final test.\nTrain with the remaining 16. Keep the four test answers out of training and tuning.",
+    "other": "For a monthly forecast, train on older months and test on later months. This preserves the order in which information becomes available."
+  },
+  {
+    "what": "Standardizing a feature expresses a measurement as a distance from its average, in units called standard deviations.",
+    "why": "A nearest-neighbor model can treat a $1,000 difference as huge beside a two-year gap just because the units differ. Scaling makes the numbers comparable.",
+    "example": "The ages 20, 30 and 40 average 30. Their population standard deviation is about 8.16.\nAge 40 is 10 above average. Divide 10 by 8.16 to get 1.22. Learn these numbers on training data alone.",
+    "other": "Use `MinMaxScaler` to subtract the training minimum and divide by the training range. Here 40 maps to 1. This is convenient for a bounded training scale but sensitive to extremes."
+  },
+  {
+    "what": "A nearest-neighbor classifier finds the most similar labeled examples and lets them vote on a new label. The number of voters is called k.",
+    "why": "When you already have labeled fruit weights, you can classify a new fruit without writing a weight rule by hand.",
+    "example": "The fruit weighs 151 g. Its three closest weights are 150, 144 and 132 g.\nOne is an orange and two are apples, so Apple wins even though the closest single fruit is an orange.",
+    "other": "Set `weights=\"distance\"` in `KNeighborsClassifier`. A very close example gets a louder vote, useful when local differences matter more than a majority."
+  },
+  {
+    "what": "Logistic regression turns a weighted score into a probability between zero and one. Here the two possible outcomes are pass and fail.",
+    "why": "A teacher deciding who could use help may want to distinguish a close call from a very unlikely pass. A probability keeps that information.",
+    "example": "Fit the model to the hours and past outcomes. Ask for the probability of class 1 at three hours.\nThe example gives 14.7%. A 50% decision threshold would choose fail. This small dataset cannot tell you how much studying causes success.",
+    "other": "Group past learners into hour ranges and divide passes by learners in each group. The table is easy to explain but unreliable in sparse ranges."
+  },
+  {
+    "what": "A decision tree makes a sequence of yes-or-no comparisons. Each final branch holds a prediction learned from examples.",
+    "why": "Shipping fees often jump at weight limits. A tree can learn these jumps without assuming the fee increases smoothly.",
+    "example": "Start with a parcel weighing two units. Follow the comparisons down the tree until you reach a final branch, called a leaf.\nThe training prices at that leaf are all $4. That is the prediction. Compare weights four and five to see where the fee jumps.",
+    "other": "If a carrier publishes exact prices, encode them directly. Charge $4 up to 4 units, $8 up to 7, and $12 above 7. Use a learned tree when the rules are unknown."
+  },
+  {
+    "what": "A decision tree predicts by asking questions about an input. A random forest trains many such trees on different samples. For a numerical prediction it averages their answers.",
+    "why": "A single tree can change its mind after one unusual training row. Different training samples let the trees balance some of those errors.",
+    "example": "Fit five shallow trees using different samples of the same rows. Ask each for a prediction at input six.\nAdd those five predictions and divide by five. The fitted forest reports 3.84.",
+    "other": "Train a single shallow `DecisionTreeRegressor` when people must inspect every decision. Compare its error on unseen rows before accepting the simpler model."
+  },
+  {
+    "what": "K-means separates points into k groups. It alternates between assigning each point to its closest center and moving each center to its group’s average.",
+    "why": "You have delivery stops without neighborhood labels. A grouping can suggest where to position loading points before planning routes.",
+    "example": "Place two centers among the 12 stops. Reassign and average until the groups settle.\nThe squared distances to the centers sum to 62. Try a third center. Smaller distance alone cannot tell you whether another depot is worth its cost.",
+    "other": "Use `DBSCAN` to join points in dense neighborhoods and leave isolated stops ungrouped. You choose a neighborhood size instead of naming the number of groups in advance."
+  },
+  {
+    "what": "Precision asks how many flagged messages really are spam. Recall asks how much of all the real spam you caught.",
+    "why": "A false alarm hides useful mail. A missed message leaves spam in the inbox. The right cutoff depends on which mistake costs more.",
+    "example": "With a cutoff of 50, five scores qualify and three of those messages are spam. Precision is 3 out of 5.\nThere are five spam messages in total. Finding three gives 60% recall too. These percentages can differ at other cutoffs.",
+    "other": "Make a confusion matrix at each candidate cutoff. Compare the actual counts of lost good mail and missed spam when the costs are easier to express per message."
+  },
+  {
+    "what": "Cross-validation rotates the validation set. Each round trains a fresh model and checks it on the group left out that round.",
+    "why": "One lucky split can make a weak model appear strong. Repeating the check on different groups gives a less fragile estimate.",
+    "example": "Divide 150 flowers into five groups of 30. Train on 120 and score the remaining 30.\nRepeat until every group has taken a turn. The average accuracy here is 96%. Keep a separate final test when choosing a model.",
+    "other": "Use a single stratified train and validation split for a faster check on a large dataset. It preserves class proportions but depends more on one split."
+  },
+  {
+    "what": "A pipeline packages data preparation and a model into a sequence. The same fitted steps process every new example.",
+    "why": "A flower measured in centimeters must be transformed exactly like the training flowers. A missed scaling step would change which neighbors appear closest.",
+    "example": "Learn a scale for each flower measurement. Store those scales with the classifier.\nScale the new flower with its 4 cm petal. The five-neighbor vote predicts versicolor.",
+    "other": "Fit a scaler on the training rows, then call its `transform` method on both training and new rows before using the classifier. Manual steps help debugging but are easier to mix up."
+  },
+  {
+    "what": "Model selection means comparing candidates on examples they did not train on. Here each candidate is a tree with a different depth limit.",
+    "why": "A deeper tree can memorize past house prices. You want the tree that comes closest on other homes.",
+    "example": "Train a depth-one tree on alternating rows. Predict prices for the other rows and take the size of each error, ignoring its sign.\nAverage those errors. The display reports about $23,150. Compare validation errors as you increase depth and prefer a simpler tree when tied.",
+    "other": "Fit a straight line to the same training homes. Compare its mean absolute error on the same validation homes, then check the winner once on fresh data."
+  },
+  {
+    "what": "A tensor is an array of numbers with a shape. The shape lists how many positions each direction has, such as rows and columns.",
+    "why": "A network needs to know which numbers describe one example and where the next example begins. The wrong shape can mix examples or stop a calculation.",
+    "example": "Arrange the numbers in three rows of four. The shape is `(3, 4)`.\nMultiply the dimensions to count 12 values. Changing the number of rows adds four values at a time here.",
+    "other": "Build a nested list with four numbers per row and call `torch.tensor(rows)`. This is clear for known values. Generating a sequence and reshaping it is shorter for regular data."
+  },
+  {
+    "what": "A neuron combines its input with a weight and an offset called a bias. The weight sets how strongly the input contributes.",
+    "why": "A model needs to learn how much a measurement matters and where the prediction starts when the measurement is zero.",
+    "example": "Multiply the input 3 by the weight 2 to get 6.\nAdd the bias 2 to get 8. A negative weight reverses the input’s contribution.",
+    "other": "Create `nn.Linear(1, 1)` and give it the same weight and bias. The layer stores those values as parameters an optimizer can update."
+  },
+  {
+    "what": "An activation function changes the signal leaving a neuron. ReLU keeps positive numbers and replaces negative numbers with zero.",
+    "why": "Stacking only straight-line calculations still gives a straight-line calculation. A bend at zero lets a network build more complex shapes.",
+    "example": "The input is −3. Compare it with zero and keep the larger number.\nThe output is zero. Slide past zero and watch positive inputs come through unchanged.",
+    "other": "Use `torch.clamp(x, min=0)` for the same forward values. Choose LeakyReLU if you want a small signal and gradient for negative inputs."
+  },
+  {
+    "what": "A hidden layer produces intermediate values that another layer combines. These values let a model build a result from simpler features.",
+    "why": "To measure distance from three, the answer must grow on either side. A single straight line cannot turn at three.",
+    "example": "At input one, the two units compute 1 − 3 and 3 − 1. ReLU turns these into 0 and 2.\nAdd them to get 2. Try five to see the other unit do the work.",
+    "other": "If you know the rule, use `torch.abs(x - 3)`. This produces the same distance directly. Hidden units are useful when the turning point must be learned."
+  },
+  {
+    "what": "A loss function gives a prediction a penalty. Squared loss multiplies the gap between the prediction and target by itself.",
+    "why": "Training needs a number it can try to reduce. Squaring prevents high and low errors from canceling and gives large misses extra weight.",
+    "example": "Subtract the target 6 from the prediction 3 to get −3.\nMultiply −3 by itself. The loss is 9. Predicting 9 gives the same loss because the gap is equally large.",
+    "other": "Use absolute error, `abs(prediction - target)`. The penalty here is 3 and grows evenly, so one extreme miss has less influence."
+  },
+  {
+    "what": "Backpropagation works backward from the prediction error to find how strongly each weight affects it. That rate of change is a gradient. A positive gradient means raising the weight slightly would raise the loss.",
+    "why": "If the output is wrong, you need to know which direction to move a weight. The loss alone only tells you how bad the prediction is.",
+    "example": "With weight 6, doubling it gives 12. The target is 8, so the gap is 4.\nSquaring gives a slope of twice the gap. Doubling the weight adds another factor of two. The gradient is 16, so a small decrease in weight helps.",
+    "other": "Estimate the slope by comparing losses at `w + 0.01` and `w - 0.01` and dividing the difference by 0.02. This checks one weight well but costs many evaluations for a large model."
+  },
+  {
+    "what": "Gradient descent is a way to lower a model’s error. The gradient tells you which direction makes the error increase. A training step moves the weight a little in the opposite direction.",
+    "why": "A model can have millions of weights. A direction for each weight makes learning practical when trying every combination is impossible.",
+    "example": "Start at zero with a target of five. The initial slope is −10. Subtracting 0.2 times that slope moves the weight to 2.\nThe next slope is −6. The second move adds 1.2, so the new weight is 3.2.",
+    "other": "For one unknown weight you can score a grid of candidates and keep the lowest loss. This works without gradients but becomes expensive as the number of weights grows."
+  },
+  {
+    "what": "The learning rate multiplies the gradient to decide the size of each training step. The control shows the rate as a percentage.",
+    "why": "Tiny steps waste time. Large steps can jump past the best value repeatedly or move farther away.",
+    "example": "At zero the slope is −8. An 80% rate means 0.8, so the first step goes to 6.4 and crosses the target 4.\nThe next step reverses direction. After six steps the weight is about 3.813. Follow the zigzag on the graph.",
+    "other": "Start with a moderate rate and reduce it after several updates. A schedule such as `StepLR` lets early moves cover ground and later moves refine the result."
+  },
+  {
+    "what": "A mini-batch is a small group of examples processed together. An epoch is one complete pass through the training set.",
+    "why": "A large dataset may not fit in memory. Mini-batches keep the amount of data needed for one step manageable.",
+    "example": "Take 24 examples and put four in each group.\nDivide 24 by 4 to get six batches. A training loop that updates once per batch would make six updates per epoch.",
+    "other": "Process all 24 examples at once when memory allows. This gives one full-data gradient per epoch but uses more memory for that step."
+  },
+  {
+    "what": "Softmax converts competing scores into positive shares that add up to one. Raising one score changes every share.",
+    "why": "A classifier that must choose one animal needs a way to compare scores on the same scale.",
+    "example": "The three scores are 2, 2 and 1. Convert each to an exponential, then divide each by their sum.\nThe first two tie at about 42.2% each. The third still receives the remaining share.",
+    "other": "When you only need the winning index, use `torch.argmax(logits)` on the scores. It avoids computing shares and picks the first index in a tie."
+  },
+  {
+    "what": "Dropout randomly switches off some neuron outputs during training. The probability applies separately to each output.",
+    "why": "If a prediction always relies on one feature, the network may struggle without it. Dropout encourages several useful routes to the answer.",
+    "example": "Give 12 active units a 30% chance each of being switched off. This fixed random example leaves seven active.\nA different random draw could leave another count. At evaluation time call `model.eval()` to disable ordinary dropout.",
+    "other": "Try weight decay in the optimizer to discourage large weights while keeping every unit active. Compare validation loss to see which approach helps."
+  },
+  {
+    "what": "A training loop repeats four actions. Predict, measure the error, calculate gradients and update the weights. Here a lamp should turn on when exactly one switch is on.",
+    "why": "The four switch combinations form a pattern that one straight boundary cannot separate. A hidden layer can represent both ways to turn the lamp on.",
+    "example": "Show all four switch pairs and their correct lamp states to the network. Each pass makes one update.\nAfter ten passes inspect the four outputs and loss. Train longer and check that the two middle pairs move toward on.",
+    "other": "For a known switch rule, use `int(a != b)` with binary inputs. The direct rule is exact. Training is useful when you have examples but do not know the rule."
+  },
+  {
+    "what": "A route connects an HTTP action and a path to a Python function. A GET request asks the app to return information.",
+    "why": "A browser needs a predictable address for each task. A small greeting route also lets you check that your first app can answer a request.",
+    "example": "The client sends `GET /hello`. FastAPI matches the path and calls the greeting function.\nThe returned dictionary becomes a JSON message. Status 200 means the request worked. Compare what happens with an unknown path.",
+    "other": "Define a function first and register it with `app.add_api_route(\"/hello\", hello, methods=[\"GET\"])`. This keeps a table of routes together. A decorator keeps each route beside its function."
+  },
+  {
+    "what": "A path parameter is a changing piece of an address. In `/books/{book_id}` the part in braces gives the requested book a name inside Python.",
+    "why": "One route can handle thousands of book IDs. You can also link directly to a particular book.",
+    "example": "In `/books/2` the changing part is the text 2. The `int` annotation asks FastAPI to convert it to a whole number.\nThe function returns the number as the id field. This example echoes the ID without looking up a book.",
+    "other": "Define a handler at `/books` with an integer `book_id` argument and call `/books?book_id=2`. A query works well as a filter. A path usually makes a single resource clearer."
+  },
+  {
+    "what": "A query parameter is a named setting after the question mark in a URL. It changes which results a route returns.",
+    "why": "A book list could contain thousands of titles. A limit lets a phone ask for just enough to fill the first screen.",
+    "example": "Read `limit=2` from the URL. Python’s `[:2]` slice takes the first two titles.\nThe response contains Sun and Sky. Leaving out the parameter also gives two because the function has a default.",
+    "other": "For a long list accept `page` and `page_size`. Calculate the starting position as `(page - 1) * page_size` and slice from there. This lets the client request later pages too."
+  },
+  {
+    "what": "The request body carries data sent to a server. A model describes which fields it expects and what kind of value each field holds.",
+    "why": "An order can contain a product, quantity and many other fields. Sending them together lets the server check them before pricing the order.",
+    "example": "The client posts a JSON object containing tea and quantity 2. The Order model reads the fields.\nThe quote function multiplies two by the unit price of four. The total is eight. This example uses one fixed price.",
+    "other": "For a simple read-only quote, declare product and quantity as query arguments and call `GET /quote?product=tea&quantity=2`. A JSON body is easier to extend to a list of products."
+  },
+  {
+    "what": "Input validation checks whether a value fits the stated rules before the route runs. Here the allowed limits are integers from one through five.",
+    "why": "Without a range check, a caller could request an unreasonable page size. A clear error tells the caller which input to fix.",
+    "example": "Read `ge=1` as at least one and `le=5` as at most five. Three passes both checks.\nThe route returns 200 and the accepted value. Try six to see the validation response with status 422.",
+    "other": "Check `1 <= limit <= 5` inside the function and raise an HTTP error when it fails. This helps for custom rules. Declaring simple bounds with Query also documents them automatically."
+  },
+  {
+    "what": "A response model lists the fields an API promises to return and the types they should have.",
+    "why": "An internal book record can contain stock counts that the public catalog does not need. A consistent response also keeps the client simpler.",
+    "example": "The function builds a record with title Rain and stock 2. The public model declares only title.\nFastAPI returns the title. Move stock higher and notice the public response stays the same. That is the intended result.",
+    "other": "Build a dictionary with only `{\"title\": book[\"title\"]}` before returning it. This is simple for one field. A shared response model keeps the rule consistent across routes."
+  },
+  {
+    "what": "An HTTP status code summarizes the outcome of a request. Here 201 means created and 409 means the request conflicts with an existing record.",
+    "why": "A client needs to know whether to show success or ask for a different ID. Reading the code is more reliable than guessing from a sentence.",
+    "example": "The example begins with IDs 1 and 2 taken. Asking to create ID 1 finds a duplicate.\nThe server answers 409. Select an unused ID to see 201. Each example starts with the original two IDs.",
+    "other": "Let the server generate an ID when it handles `POST /items`. This avoids making the client guess the next free number. Return the assigned ID with the creation response."
+  },
+  {
+    "what": "An HTTP exception stops a request and returns a chosen error code with a useful message. A 404 means the requested resource could not be found.",
+    "why": "An empty successful response can be ambiguous. A clear missing-book response lets the interface offer a search or take the reader back to the list.",
+    "example": "Look for ID 2 in the book dictionary. It exists, so the handler returns Sky.\nNow try an absent ID. The exception ends the lookup early and returns 404 with the missing-book message.",
+    "other": "Return a `JSONResponse` with `status_code=404` and a message from the missing branch. This gives control over the body. Raising an exception also works inside a helper called by the route."
+  },
+  {
+    "what": "A dependency is a function FastAPI calls to prepare a value for a route. The route declares what it needs with `Depends`.",
+    "why": "Several lists may use the same page rules. One helper prevents different routes from calculating different starting positions.",
+    "example": "The request asks for page two. The helper first checks that the page is at least one.\nWith five items per page it skips `(2 - 1) × 5` items. The route receives 5 as its starting offset.",
+    "other": "Accept page directly in the route and call a normal helper with that number. This is explicit for a single route. A dependency can share both validation and calculation."
+  },
+  {
+    "what": "Asynchronous code lets one task make progress while another waits. Independent waits can overlap when they are scheduled together.",
+    "why": "A dashboard may need two separate services. Starting both requests together can shorten the wait for the complete page.",
+    "example": "One operation waits three ticks and the other waits two. Doing them in order costs five ticks.\nStart both with `asyncio.gather`. The longer wait finishes after three ticks. These are idealized counts and exclude overhead.",
+    "other": "Use two separate `await` statements in sequence when the second operation needs the first answer. You give up overlap to preserve the required order."
+  },
+  {
+    "what": "An API test sends a sample request and compares the response with an expected result. An assertion fails when the two disagree.",
+    "why": "Changing a validation rule might break a client without crashing the server. A test checks both accepted inputs and rejected ones.",
+    "example": "The test sends two to the doubling route. It expects status 200 and a value of four.\nWith a negative number, the test expects rejection. A 422 response can be a passing test because the rejection is correct.",
+    "other": "Send the same requests manually in the interactive API documentation and inspect the code and body. This helps during exploration. Keep assertions for repeatable checks after changes."
+  },
+  {
+    "what": "A prediction API gives a trained model an address. It checks the request, formats the input, calls the model and returns a usable number.",
+    "why": "A web page can ask for a house price without downloading the training data or running Python in the browser.",
+    "example": "The route accepts a size from 500 through 3,000. It wraps 1,500 as one row with one feature.\nThe fitted line gives $50,000 plus 1,500 times $150. The JSON response contains 275000.",
+    "other": "For a batch report, pass all sizes to `model.predict` as rows in one Python process. This avoids a network request per house. Use the API for interactive requests from other apps."
+  },
+  {
+    "what": "A grayscale pixel is one brightness number. In this image zero means black and 255 means white. Adding a value brightens the picture.",
+    "why": "Brightening a dark photo can reveal details. Adding too much destroys differences where bright pixels hit the limit.",
+    "example": "The window starts at 245. Adding 20 gives 265, which is outside the allowed range.\nThe code works in a larger number type and clips the result to 255 before converting back. That prevents a bright pixel from wrapping to a dark one.",
+    "other": "For this positive offset, `cv2.add(img, 20)` caps 8-bit grayscale values at 255. Explicit clipping is useful when combining several arithmetic steps."
+  },
+  {
+    "what": "A color pixel stores three light levels. OpenCV normally orders them blue, green and red, abbreviated BGR.",
+    "why": "A photo can look strangely tinted when a program reads red as blue. Channel order matters whenever two libraries exchange images.",
+    "example": "Keep blue and green at 150. Set the red channel, index 2, to 80.\nThe center is `[150, 150, 80]` in BGR order. Raise red until all three values match to see gray.",
+    "other": "Use `cv2.split` to obtain separate blue, green and red arrays. Edit the red array and rebuild the image with `cv2.merge`. This makes each channel easy to inspect."
+  },
+  {
+    "what": "A crop keeps a rectangular part of an image at its original pixel spacing. Row and column positions decide what remains.",
+    "why": "To read a license plate in a large image, you may only need the rectangle containing the text. Cropping keeps that detail while skipping the background.",
+    "example": "Select rows 6 through 13 and columns 0 through 7. The ending indices are excluded.\nEight rows times eight columns give 64 pixels. Moving the left edge changes the contents while the shape stays fixed.",
+    "other": "Use Pillow’s `image.crop((0, 6, 8, 14))` on the equivalent image. Pillow uses left, top, right and bottom. Array slicing puts rows first."
+  },
+  {
+    "what": "Resizing changes how many pixels make up an image. When shrinking it, the program combines information from several old pixels into a single new one.",
+    "why": "A small thumbnail loads quickly, but a tiny feature may disappear. Choosing a size is a balance between detail and cost.",
+    "example": "Start with 16 × 16 pixels. Area interpolation averages small regions to make a 12 × 12 image.\nThe new image contains 144 brightness values. Compare the window edges as the side length falls.",
+    "other": "Use `INTER_NEAREST` to copy the closest pixel directly. It keeps class labels intact in a segmentation mask but can make a photograph look blocky."
+  },
+  {
+    "what": "Gaussian blur replaces each pixel with a weighted average of nearby brightness values. A nearby pixel has more influence than one farther away.",
+    "why": "A bright speck can trigger a false edge. Gentle smoothing reduces its effect, though heavy smoothing also softens real edges.",
+    "example": "A radius of one gives a 3 × 3 window. Its center is a white speck surrounded by dark pixels.\nThe weighted average reduces the sampled value to 85. Widen the window to see which details get lost.",
+    "other": "Use `cv2.medianBlur(img, 3)` to choose the middle brightness in each neighborhood. A median can remove isolated extreme specks while preserving a sharp boundary."
+  },
+  {
+    "what": "Thresholding converts shades of gray into a two-color mask. Values strictly above the cutoff become white and the rest become black.",
+    "why": "A program counting bright windows needs a rule to decide which pixels belong to a window.",
+    "example": "At 140, the walls, roof and windows all exceed the cutoff. The mask contains 116 white pixels.\nRaise the cutoff above the roof brightness of 216 but below the window brightness of 245. Only the windows remain.",
+    "other": "Use `cv2.adaptiveThreshold` to calculate a cutoff from each local neighborhood. It helps when one side of the scene is in shadow and a single global cutoff fails."
+  },
+  {
+    "what": "A Sobel filter measures how quickly brightness changes in one direction. A strong change across a boundary makes that boundary visible.",
+    "why": "To find vertical walls, inspect changes as you travel horizontally. The direction of measurement is perpendicular to the edge you want.",
+    "example": "At horizontal order zero, the example sets vertical order to one. The filter compares brightness from top to bottom.\nHorizontal edges become prominent. Switch the order to one to compare left with right and highlight vertical walls.",
+    "other": "Apply `cv2.Scharr` with the same direction for a different small derivative filter. To detect edges of any orientation, combine horizontal and vertical gradients by magnitude."
+  },
+  {
+    "what": "Canny finds thin edges using two strength cutoffs. Strong edges survive and weaker ones can survive when connected to strong ones.",
+    "why": "A drawing may have faint stretches along a real outline. A single high cutoff would leave gaps while a low one could keep noise.",
+    "example": "The high threshold is 300. Integer division by two gives a low threshold of 150.\nFollow connected edge pixels between those limits. The result contains 62 edge pixels, which counts pixels rather than whole shapes.",
+    "other": "Compute horizontal and vertical Sobel gradients, combine their magnitudes and apply one cutoff. That makes the strength rule easy to inspect but often produces thicker edges."
+  },
+  {
+    "what": "Dilation grows a white region in a binary mask. A pixel becomes white if any neighbor under the chosen pattern is white.",
+    "why": "Broken strokes in a scanned letter can look like separate objects. Growing them a little can reconnect the pieces.",
+    "example": "Slide a 3 × 3 square over the mask. One pass grows each white block by a pixel along exposed sides.\nThe four-column gap shrinks from both sides. A second pass joins the upper blocks. Notice the small specks grow too.",
+    "other": "Use a closing operation, `cv2.MORPH_CLOSE`, to dilate and then erode. It can bridge small gaps while bringing the outer boundary closer to its original size."
+  },
+  {
+    "what": "Opening first shrinks white regions, then grows the surviving parts. Tiny regions can disappear in the shrinking step.",
+    "why": "A sensor speck could be counted as a product. Cleaning the mask first prevents some false detections.",
+    "example": "A 1 × 1 window tests only the pixel itself, so all 76 white pixels remain.\nTry 3 × 3. The isolated specks cannot contain that square. The larger rectangles survive and grow back.",
+    "other": "Label regions with `connectedComponentsWithStats` and discard regions below a chosen area. This keeps thin objects that a square opening might erase."
+  },
+  {
+    "what": "Connected-component labeling assigns one number to all touching foreground pixels. A different group gets a different number.",
+    "why": "Counting white pixels measures area. To count objects, you need to know which pixels belong together.",
+    "example": "With a one-pixel bridge the upper blocks are still separate. This example treats diagonal contact as connected.\nThe labeling routine includes the background. Subtract its label from the count to get three objects.",
+    "other": "Use `cv2.findContours` with `RETR_EXTERNAL` to trace outer boundaries. This suits outline measurements. Labels are convenient when you want every pixel’s group."
+  },
+  {
+    "what": "An image-counting pipeline turns a picture into a mask, removes small specks and counts the remaining connected regions.",
+    "why": "A bright dust speck can look like an extra piece. A strict brightness rule can also erase a real piece. You need to inspect both kinds of mistakes.",
+    "example": "The pieces have brightness 120, 180 and 230. With a strict cutoff of 180 only the 230 piece and bright specks pass.\nOpening removes the specks. One piece remains. Lower the cutoff until all three survive without admitting the background.",
+    "other": "If the pieces are reliably circular, use `cv2.HoughCircles` with a radius range. It can find round boundaries when pieces touch but requires tuning and assumes a shape."
+  },
+  {
+    "what": "Imputation fills a missing measurement with an estimate calculated from known examples. Here the estimate is the median, the middle value after sorting.",
+    "why": "A missing price is different from a free product. Substituting zero would pull totals down and mislead a model.",
+    "example": "Sort the known prices 3, 6 and 10. The middle one is 6.\nReplace the missing entry with 6. In a real model, learn that value from the training rows alone.",
+    "other": "Use `SimpleImputer(strategy=\"mean\")` to average the known prices. Here the estimate is 19 divided by 3. An unusually large price moves the mean more than the median."
+  },
+  {
+    "what": "One-hot encoding represents a category with a row of switches. One column stands for each known category and a 1 marks the matching one.",
+    "why": "Giving red, blue and green the numbers 1, 2 and 3 can suggest an order or distance that colors do not have.",
+    "example": "The encoder learned columns in the order blue, green, red. Red switches on only the last column, giving `[0, 0, 1]`.\nTry gold. It was absent during fitting, so this encoder’s ignore setting leaves all columns off.",
+    "other": "For three fixed colors, build `[int(color == c) for c in (\"blue\", \"green\", \"red\")]`. This makes the rule explicit. The encoder manages the column list for larger datasets."
+  },
+  {
+    "what": "Ridge regression fits a line while adding a cost for large weights. The setting called alpha determines how much that cost matters.",
+    "why": "When measurements overlap or are noisy, an ordinary fit can assign large unstable weights. A small penalty can help on unseen rows.",
+    "example": "With no intercept the example fits the pairs (1, 2), (2, 4) and (3, 6). Alpha zero gives a slope of two.\nHere the slope equals `28 / (14 + alpha)`. Increase alpha and watch it shrink. Compare on validation data before choosing a penalty.",
+    "other": "Use `LinearRegression(fit_intercept=False)` to recover the unpenalized slope directly. It works well here because the sample points already form a perfect line."
+  },
+  {
+    "what": "Binary cross-entropy scores a predicted probability against a yes-or-no answer. It penalizes very confident wrong answers sharply.",
+    "why": "If the true answer is yes, a model predicting 1% needs a stronger correction than one predicting 49%, even if both choose no.",
+    "example": "The example’s true class is one. Three tenths means the model assigned it probability 0.3.\nTake the negative natural logarithm of 0.3. The loss is about 1.204. Increasing the probability of the correct class reduces that loss.",
+    "other": "If a network returns raw scores, pass them to `BCEWithLogitsLoss`. It combines the probability conversion and loss calculation for better numerical stability."
+  },
+  {
+    "what": "An exploding gradient is a slope that becomes huge as it travels backward through many operations.",
+    "why": "A large slope can make one training update push a weight far past a useful value. The next loss can suddenly jump.",
+    "example": "Each layer doubles its input. Each also multiplies the slope passed backward by two.\nTwo layers give 2 × 2 = 4. Add one more and the slope doubles again. This repeated multiplication explains the rapid growth.",
+    "other": "To measure this simple chain directly, calculate `2 ** layers`. For a real network, track gradient norms and consider `clip_grad_norm_` before an optimizer step to limit sudden jumps."
+  },
+  {
+    "what": "Attention uses a query to score a set of keys. It converts the scores to shares and uses those shares to mix the corresponding values.",
+    "why": "When several inputs could help predict an answer, the model needs a way to give the most relevant ones more influence.",
+    "example": "Multiply query −2 by keys −1, 0 and 1 to get scores 2, 0 and −2. Softmax gives the first key about 87% of the weight.\nMix 10, 20 and 30 using those shares. The result is 11.49, close to the first value.",
+    "other": "For a hard choice, take `values[(keys * query).argmax()]`. Here it returns 10. This is useful when exactly one item must be selected but loses information from the other two."
+  },
+  {
+    "what": "A router groups related endpoints. A prefix is a shared first part of the path, added when the group joins the app.",
+    "why": "A version prefix lets clients move to a new API gradually. One prefix setting avoids editing every endpoint in a group.",
+    "example": "The group declares `/items` and the app mounts it under `/v2`. A request for `/v1/items` therefore returns 404.\nSwitch to version two. The complete path now matches and the service returns a count of four.",
+    "other": "For a tiny app, put `@app.get(\"/v2/items\")` directly above the function. A router is easier to move or reuse once several routes share the prefix."
+  },
+  {
+    "what": "A partial update changes only the fields a client supplied. PATCH is the HTTP method used for this kind of edit here.",
+    "why": "A shopper changing quantity expects the product name to stay the same. Filling absent fields with defaults could erase saved details.",
+    "example": "The client supplies quantity two and leaves out the name. `exclude_unset=True` keeps only explicitly supplied fields.\nMerge the supplied quantity into the order. The response still names tea. An explicitly sent empty value would need its own validation.",
+    "other": "For a complete replacement, accept all required fields with PUT. That is easier to validate as a whole, but the caller must send the full current record."
+  },
+  {
+    "what": "Headers carry details about a message alongside its body. Middleware is code that runs around a request handler.",
+    "why": "If two users report similar problems, a request identifier can help you match a single response to the right event.",
+    "example": "Read the sample X-Demo header, 3, and put it in request state. The route reads that value while preparing the body.\nAfter the route returns, middleware attaches the same value to the response header. Compare the two sides of the diagram.",
+    "other": "For a single endpoint, accept a `Response` parameter and assign `response.headers[\"X-Demo\"]` in the handler. Middleware saves repetition when many routes need that behavior."
+  },
+  {
+    "what": "Rotation turns a picture around a center. For a quarter turn, the rows and columns trade roles and one direction reverses.",
+    "why": "A camera can save a sideways page. Correcting the orientation makes text or shapes easier to compare.",
+    "example": "A single quarter turn equals 90 degrees. `np.rot90` turns the letter counterclockwise by default.\nFollow the top stroke to see where it lands. The square keeps all its pixels because the angle is a multiple of 90 degrees.",
+    "other": "Use `cv2.rotate(img, cv2.ROTATE_90_COUNTERCLOCKWISE)` for the same orientation. For other angles use a rotation matrix and choose how to sample between pixels."
+  },
+  {
+    "what": "Image translation means sliding every pixel by the same amount. The object keeps its size and angle as it moves.",
+    "why": "You can align two images before comparing them. If the frame stays fixed, a large shift may push important details outside it.",
+    "example": "At shift zero all 56 foreground pixels fit. The shift changes the horizontal coordinate and leaves the vertical one alone.\nSlide right. Once the top stroke crosses the last column, the visible count falls. Empty positions are filled with zero.",
+    "other": "For an integer right shift of two, create a zero array and set `out[:, 2:] = img[:, :-2]`. Slicing is simple for whole pixels. A transformation matrix also supports fractional shifts."
+  },
+  {
+    "what": "Erosion shrinks white shapes. A pixel remains white only if the entire neighborhood selected by the filter is white.",
+    "why": "A thin connection can make two objects look like one. Erosion can separate them, but it may destroy a fine feature too.",
+    "example": "Zero passes leave all 56 foreground pixels. On the first pass, boundary pixels fail the 3 × 3 neighborhood test.\nIncrease the pass count and watch narrow strokes disappear before thicker ones.",
+    "other": "On a binary image use a moving minimum filter with the same window and boundary rules. A zero anywhere in the window makes the result zero, which explains erosion."
+  },
+  {
+    "what": "A tensor holds numbers in an ordered shape, like a list or a table. In PyTorch, `torch.arange` builds a sequence that includes the starting number and stops before the ending number.",
+    "why": "Positions in a batch start at zero. Generating the indices prevents off-by-one mistakes when you need one position for every example.",
+    "example": "Start at zero and stop before four. The values are 0, 1, 2 and 3.\nCount them with `numel()`. There are four values even though the last value is three.",
+    "other": "Use `torch.tensor([0, 1, 2, 3])` for these exact values. A list also works for irregular sequences. Use arange when the length is calculated."
+  },
+  {
+    "what": "A dtype specifies how each tensor value is stored. Floating-point types support fractions. Integer types store whole numbers.",
+    "why": "A sensor reading may need decimals. A table lookup needs a whole-number index. Converting at the wrong stage can discard useful information.",
+    "example": "Seven tenths means 0.7. Converting the three readings to `int64` drops their fractional parts toward zero.\nThe result is `[0, 2, 4]`. The first value becomes zero even though 0.7 is closer to one.",
+    "other": "Use `torch.round(x).long()` when the nearest integer is the intended result. Here 0.7 becomes one. Keep a floating type when the fraction itself matters."
+  },
+  {
+    "what": "Slicing selects a range of positions. A one-row slice preserves the extra dimension that marks a group of examples.",
+    "why": "A network expecting a table can fail if you give it a flat list. Preserving the batch dimension lets a single example use the usual prediction code.",
+    "example": "The tensor has four rows and three columns. Slice `x[0:1]` to keep just the first row and its outer brackets.\nIts shape is one by three. Adding 0, 1 and 2 gives 3. The ending index is excluded.",
+    "other": "Use `x[0].unsqueeze(0)` to select one row and then add the missing batch dimension back. This helps if you already have the flat row."
+  },
+  {
+    "what": "Reshaping changes the arrangement of numbers while keeping their order and count. One dimension can be written as `-1` for PyTorch to infer.",
+    "why": "A flat list may need to become a table of examples before a model can use it. The dimensions have to account for every number.",
+    "example": "The second option uses `reshape(2, -1)`. The 2 sets the row count and −1 leaves the width for PyTorch to work out. There are twelve values in total.\nCompute 12 divided by 2 to get six columns. The first row contains 0 through 5. A row count of five could not work evenly.",
+    "other": "Write `x.reshape(2, 6)` when both sizes are known. Use `x.reshape(2, -1)` when the width should follow the amount of data."
+  },
+  {
+    "what": "Broadcasting applies a smaller tensor across compatible dimensions of a larger one. A row of offsets can be added to every row of a table.",
+    "why": "You often need to adjust the same feature for every example. Repeating the offsets by hand creates unnecessary copies.",
+    "example": "Line up `[0, 2, 0]` with each row. Only the middle column changes.\nThe first middle entry goes from 2 to 4 and the lower one goes from 5 to 7. The other columns stay put.",
+    "other": "Expand the bias explicitly with `bias.expand_as(x)` and add it to x. The expanded view makes the intended shape easy to inspect without storing repeated rows."
+  },
+  {
+    "what": "Matrix multiplication combines a row with a column by multiplying corresponding entries and adding the products.",
+    "why": "A model uses this operation to turn several features into one score for each example. Each feature can have its own weight.",
+    "example": "Pair the first row, 2 and 3, with weights 1 and 2. Calculate 2 × 1 plus 3 × 2 to get 8.\nRepeat with the second row, 1 and 4. The result is 9. The output has one number per row.",
+    "other": "For one weight column, use `(x * w.T).sum(dim=1, keepdim=True)` to expose the individual products. The @ operator handles many output columns more naturally."
+  },
+  {
+    "what": "A tensor’s device is where its data lives. Its raw storage depends on the number of values and the bytes needed for each value.",
+    "why": "A batch that fits in main memory may exceed the space on a graphics card. A quick estimate helps you choose a sensible starting size.",
+    "example": "Three examples with eight numbers each contain 24 numbers. Each `float32` value takes four bytes.\nMultiply 24 by 4 to get 96 bytes for the data alone. Training needs additional memory for model values, intermediate results and gradients.",
+    "other": "For a dense tensor check `x.nbytes` directly. Multiplying the planned dimensions by bytes per element also works before creating the tensor."
+  },
+  {
+    "what": "A dataset pairs each input with the answer it should predict. `TensorDataset` retrieves matching entries at the same index.",
+    "why": "An input paired with another row’s answer teaches the model the wrong relationship. The pairs must stay together when shuffled.",
+    "example": "Index one means the second entry. The input at that position is 9.\nRead the target at the same index to get 1. The pair returned is `(9, 1)`.",
+    "other": "For a small collection, build `list(zip(inputs, labels, strict=True))` in Python 3.10 or later. This makes pairs easy to inspect. TensorDataset works directly with tensor-based data loaders."
+  },
+  {
+    "what": "A data loader groups examples into batches. If the size does not divide the dataset evenly, the last group can be shorter.",
+    "why": "A loop that assumes every group has the planned size may crash on the last step or silently skip data.",
+    "example": "Group ten values in threes. The first three batches consume nine examples.\nOne example remains. The four sizes are 3, 3, 3 and 1. Use the current batch’s length for per-example calculations.",
+    "other": "Set `drop_last=True` if a training operation truly requires full batches. It would discard one example here. For evaluation, usually keep the short batch and account for its size."
+  },
+  {
+    "what": "A PyTorch module groups a computation with its trainable numbers. A linear layer gives each output a weight per input plus an optional bias.",
+    "why": "Parameter counts tell you how much the model must learn and help you spot layers that are larger than intended.",
+    "example": "The layer has three inputs and two outputs. Each output needs three weights and one bias.\nTwo groups of four make eight trainable values. Increasing the number of outputs by one adds four more.",
+    "other": "Inspect `model.weight.numel()` and `model.bias.numel()` separately and add the counts. This shows what each part costs. Iterating over parameters also covers models with many layers."
+  },
+  {
+    "what": "PyTorch normally adds new gradients to the values already stored on a parameter. This behavior is called gradient accumulation.",
+    "why": "It lets several small batches contribute to one update. Forgetting to clear old gradients can also make an update unexpectedly large.",
+    "example": "For the expression `3*w` the slope with respect to w is always three. One backward pass stores three.\nThe second adds three more, giving six. The weight itself stays unchanged because no optimizer step ran.",
+    "other": "To use each batch independently, call `optimizer.zero_grad()` before computing its gradients. For a single tensor you can also reset `w.grad = None` before each pass."
+  },
+  {
+    "what": "A one-dimensional convolution layer slides a small set of weights along a sequence. This filter measures the change between adjacent values.",
+    "why": "A sudden rise in a sensor signal may matter more than the absolute reading. One filter checks every adjacent pair the same way.",
+    "example": "The weights −1 and 1 subtract the first value of a pair from the second. Going from 1 to 3 gives a rise of 2.\nThe next pair falls from 3 to 1, giving −2. The largest positive change is 2.",
+    "other": "Use `torch.diff(x, dim=-1)` for these same consecutive differences. A convolution is more flexible when the filter must be learned or cover more positions."
+  },
+  {
+    "what": "An embedding maps an ID to a row of numbers called a vector. A real model can learn what those numbers should be. This table uses fixed example rows.",
+    "why": "An ID is just a name. Token 3 is not necessarily more similar to token 2 than token 9. A vector can represent several properties instead.",
+    "example": "Use token ID zero to select the first row of the example table.\nThe vector is `[1, 0]`. Moving to a different ID selects a new row without multiplying the ID by any weight.",
+    "other": "For a fixed table use `weights[token_id]` directly. An embedding module is useful when the table should belong to the model and participate in training."
+  },
+  {
+    "what": "A checkpoint stores learned values so a matching model can use them later. A state dictionary connects parameter names to those values.",
+    "why": "You may need to reopen a trained model tomorrow without repeating training. Verifying one prediction helps catch a failed restore.",
+    "example": "Save a layer with weight two into an in-memory buffer. Rewind it and load the values into a matching layer.\nFeed the restored layer three. A weight of two and no bias give six. This buffer exists only while the program runs.",
+    "other": "For an immediate independent copy, use `copy.deepcopy(model)` from Python’s copy module. To survive a restart, save the state dictionary to a file and load it only from a trusted source."
+  },
+  {
+    "what": "This project fits a sales rule from examples and checks it on a new input. Training adjusts a slope and inference uses the learned slope to predict.",
+    "why": "A model that memorizes observed rows may fail on the next order. A held-out case lets you compare its forecast with an answer it never trained on.",
+    "example": "Train on inputs 1, 2 and 3 with sales 2, 4 and 6. The slope starts at zero. One update moves it to about 0.933.\nMultiply by the unseen input four to get about 3.733. Further updates bring the forecast toward eight. This toy pattern omits real seasonal effects.",
+    "other": "Compute the slope directly with `(x*y).sum() / (x*x).sum()` for a line through zero. Here the slope is two and the forecast is eight. Training steps generalize to models without such a simple formula."
+  },
+  {
+    "what": "Data is a recorded fact. A dataset is a collection of related facts. A table organizes them into rows, with a named column for each detail.",
+    "why": "A café owner wants to know how many cups to order. One number only helps when you know what was counted and when.",
+    "example": "Record today’s sale as tea and 24 cups. Give the two fields names, `item` and `qty`.\nWrite `Tea,24` under those headings. That is one row of a CSV file, where commas separate the fields. Add a date column to compare days.",
+    "other": "In a spreadsheet, put Tea in A2 and 24 in B2 under the same headings. This makes totals easy to calculate. CSV is convenient for exchanging simple tables between programs."
+  },
+  {
+    "what": "A numerical value measures an amount. A category names a group. An average summarizes several measurements, and different kinds of average answer different questions.",
+    "why": "The owner wants a typical daily sales figure. Adding product names makes no sense, and one festival day can make an ordinary day look busier than it is.",
+    "example": "Start by counting cups. Two cups plus three cups makes five. You can add the amounts because the units match.\nFor sales of 2, 4 and 9 cups on three days, add to get 15 and divide by three. The mean is five cups per day.",
+    "other": "Sort those daily counts and take the middle value, four. This median describes a typical day better when a few unusually busy days pull the mean upward."
+  },
+  {
+    "what": "Spread measures how far observations are from each other. Variance summarizes squared distances from the mean. Cleaning means checking questionable entries before interpreting them.",
+    "why": "Two shops can both average four orders but need very different staffing if one has large daily swings.",
+    "example": "For the complete set 2, 4 and 6, the mean is 4. Subtract it to get −2, 0 and 2.\nSquare those differences, add to get 8 and divide by three. The population variance is about 2.67 in squared units.",
+    "other": "Subtract the smallest count from the largest. The range is four orders. It is easy to explain but ignores the middle. Check unusual extremes against the source before trusting either measure."
+  },
+  {
+    "what": "An algorithm is a set of steps. In machine learning, a training algorithm uses examples to build a model. Inference means using that fitted model on a new case.",
+    "why": "A delivery app needs a route and an arrival estimate. Finding a route and learning how long it takes are different problems.",
+    "example": "Start with streets and intersections. A route algorithm can find a path between two points.\nUse previous trips along similar paths to train a time predictor. Distance is an input feature. Actual minutes are the answer, or label. For a new trip only the input is available.",
+    "other": "Estimate time with distance divided by typical speed. A 10 km trip at 20 km/h takes half an hour. Use this simple rule as a baseline before adding a learned traffic model."
+  },
+  {
+    "what": "In supervised learning each example includes an answer. Unsupervised learning looks for patterns without supplied answers. Reinforcement learning uses feedback about actions over time.",
+    "why": "Before choosing a model, check what feedback you have. Trip times can teach a time predictor. Unlabeled locations alone cannot tell it the actual minutes.",
+    "example": "Pair past trips with their durations. Because the target is a number, this supervised task is regression.\nHold some trips back. Compare the predicted minutes with their real durations to test whether the model works beyond its examples.",
+    "other": "For a quick estimate, group past trips by route and time of day and take each group’s median duration. It is easy to explain but gives little guidance for a new route with no history."
+  },
+  {
+    "what": "Choosing an algorithm starts with the type of answer you want. Regression predicts a number. Classification chooses a label. Clustering groups similar cases without labels.",
+    "why": "Predicting an order’s price and deciding whether it is late need different outputs. The output determines both the method and how you judge it.",
+    "example": "For a numerical target, start with a line. Multiply four items by a learned rate of three, then add a fixed fee of two.\nThe estimate is 14. Test it on orders left out of fitting and measure how far the predicted totals miss.",
+    "other": "Fit a decision tree to the same quantities and prices. It can learn a jump at a bulk-discount boundary. Compare both models on the same held-out orders."
+  },
+  {
+    "what": "An ensemble combines several models. Another way to improve a prediction is to change one model’s weights using feedback from its errors.",
+    "why": "One forecast can be thrown off by a strange training example. Combining models helps when their errors tend to cancel.",
+    "example": "Three models predict 10, 14 and 12. Add them to get 36 and divide by three.\nThe combined forecast is 12. Compare it with the true result on new data. Averaging cannot fix a mistake all three models share.",
+    "other": "Take the middle prediction after sorting. The median is 12 too. If 14 jumps to 140, the median stays at 12 while the mean rises sharply."
+  },
+  {
+    "what": "Preprocessing changes raw inputs into usable values. A hyperparameter is a setting you choose for training, such as the number of neighbors used to vote.",
+    "why": "A good-looking score can be misleading if you used test data to choose a setting or calculate a scale. Keep a final check separate.",
+    "example": "Try five neighbors first. Within each training split learn the feature scales, then score the scaled validation examples.\nRepeat with three and seven neighbors using the same splits. Keep the best validation setting, refit and check once on untouched test rows.",
+    "other": "With only three settings, compare the scores in a table by hand. For many combinations use `GridSearchCV` around a pipeline so each split learns its own preparation steps."
+  },
+  {
+    "what": "Evaluation checks predictions against real outcomes on examples the model has not seen. Leakage occurs when information unavailable at prediction time slips into training.",
+    "why": "A model might appear to predict late deliveries perfectly because it saw the actual arrival time. That field is missing when a customer places a new order.",
+    "example": "List the information available at checkout. Remove the final delivery time from the inputs and keep the actual outcome for scoring.\nIf the model flags ten orders and eight are late, precision is 80%. If sixteen actually arrive late, recall is only 50%.",
+    "other": "Replay orders in time order. Train on earlier days, then predict the next day using only information available at checkout. This tests future use more closely than a random split."
+  },
+  {
+    "what": "SQL is a language for asking a database questions. A table holds rows, each column names a field, and a key identifies a record.",
+    "why": "An order list can grow too large to scan by eye. A query states the rule once and gives a fresh answer whenever the data changes.",
+    "example": "Start with an orders table containing an ID, item and quantity. Choose the quantity column with `SELECT qty FROM orders`.\nAdd `WHERE qty >= 2` to keep only orders of at least two units. Each qualifying row still represents one order.",
+    "other": "In a spreadsheet, filter the quantity column to values greater than or equal to two. This is useful for a small visual check. A saved SQL query is easier to reuse for reports."
+  },
+  {
+    "what": "An API is an agreement about what one program can ask another and what comes back. The client sends a request and the server returns a response.",
+    "why": "A weather app can show a temperature without storing forecasts for every city. It needs to know how to ask and how to recognize errors.",
+    "example": "Imagine a weather app sending `GET /weather?city=Pune`. The path selects the service and the query names the city.\nA successful response might contain `{\"celsius\":28}`. The app checks the status, reads the number and adds the unit for display.",
+    "other": "For a kiosk that refreshes once an hour, download a forecast file on a schedule and read it locally. This works during short outages but can show older weather."
+  },
+  {
+    "what": "An endpoint combines a request method and a path with code that handles the request. FastAPI uses the function’s declared input types to check incoming data.",
+    "why": "A pricing function should receive a usable quantity. Rejecting a malformed order early makes the calculation easier to trust.",
+    "example": "The client sends `POST /quote` with a product and quantity in the body. FastAPI matches the route and validates those fields.\nThe handler can now multiply the quantity by the unit price and return a total. Two cups at four each cost eight.",
+    "other": "For a private script, call a plain Python function such as `quote(\"tea\", 2)` directly. Keep the calculation in that function and add an endpoint when other programs need it."
+  },
+  {
+    "what": "A request passes through several steps. Middleware can wrap the whole request. Dependencies prepare what a route needs. The handler then does the requested work.",
+    "why": "A shop may need to identify the customer, check permission and wait for a stock lookup. Separating these jobs makes it easier to find where a request failed.",
+    "example": "Imagine a request for an order. A dependency checks the user and the route verifies that user may see the order.\nWhile the handler awaits a compatible database call, the server can work on another request. Middleware can record the outcome when the response returns.",
+    "other": "Use a regular synchronous handler with a blocking database client for a simple service. Choose asynchronous handling when the libraries can actually yield while waiting."
+  },
+  {
+    "what": "Deployment makes an application available in another environment. A virtual environment isolates Python packages. A container can also package runtime files and system tools.",
+    "why": "A program can work on your laptop because a library is already installed there. A fresh machine reveals which dependencies were missing from the setup instructions.",
+    "example": "Create an isolated environment for project A. Install its recorded package versions, load the expected model file and start the app.\nSend a known example and compare the result with your laptop. This checks behavior as well as installation.",
+    "other": "Build a container image containing the runtime, packages and app. Verify the same request against it. This requires more setup but keeps the system environment more consistent."
+  },
+  {
+    "what": "The frontend runs the visible controls. The backend checks requests and applies rules. A database stores information that must survive closing the page.",
+    "why": "A cart badge can change on screen even if saving failed. The shop needs a way to tell the difference between a click and a confirmed order.",
+    "example": "DNS helps the browser find the server for a site name. After the page loads, a click tells JavaScript to send an order.\nThe backend validates the quantity, stores it and returns the saved count. The frontend uses that confirmed value to update the badge.",
+    "other": "Use a normal HTML form. The browser submits it and the server sends back a complete updated page. This needs less client code, while a JavaScript request can update only the badge."
+  },
+  {
+    "what": "Linux is the core of an operating system. Ubuntu bundles it with apps and tools. A terminal is a window where you type, and a shell such as Bash reads your commands.",
+    "why": "A tutorial might assume Ubuntu, a particular shell or a particular user. Checking these details first helps you pick instructions that fit your machine.",
+    "choices": [
+      {
+        "example": "`uname` asks for system details. The `-s` flag selects the kernel name, so you see Linux.",
+        "other": "Run `uname` alone for the same default field. Choose `uname -a` for the release and machine type too."
+      },
+      {
+        "example": "`whoami` prints the account whose permissions apply to this command. Here it is Lea’s account, `lea`.",
+        "other": "Use `id -un`. The `-u` picks the user and `-n` requests a name instead of a number."
+      },
+      {
+        "example": "Bash replaces `$SHELL` with the configured login shell’s path and `echo` prints it. The current shell can differ.",
+        "other": "Use `printenv SHELL` for the exported value. To check the running shell, try `ps -p $$ -o comm=` in a terminal."
+      },
+      {
+        "example": "`cat` prints a file. Look for `NAME` in `/etc/os-release` to identify the distribution, Ubuntu.",
+        "other": "Try `grep NAME= /etc/os-release` to see only matching lines, including the longer display name."
+      }
+    ]
+  },
+  {
+    "what": "A command is an instruction. An option such as `-l` changes its behavior. Some commands belong to Bash itself, while others are separate programs.",
+    "why": "When an unfamiliar flag appears in a tutorial, check what it does before running the command. The best place to look depends on who provides the command.",
+    "choices": [
+      {
+        "example": "`type` tells you Bash handles `cd` itself. That lets it change the folder of the running shell.",
+        "other": "Use `command -V cd` for a description of how the shell resolves that name."
+      },
+      {
+        "example": "`man` opens the manual for `ls`. Type `/` to search inside it and press `q` to leave.",
+        "other": "Run `ls --help` for a shorter list without entering the manual viewer."
+      },
+      {
+        "example": "`help` reads Bash’s built-in documentation. The next word names the command, `cd`.",
+        "other": "Try `help -s cd` for just the syntax or `help -m cd` for manual-style detail."
+      },
+      {
+        "example": "`--help` asks this copy of `ls` to print its available options and exit.",
+        "other": "Open `man ls` for a longer reference that you can search in place."
+      }
+    ]
+  },
+  {
+    "what": "A directory is a folder. Your terminal has a current folder, just like the Files app. A path is a folder or file address. Each example starts in `/home/lea/lab`.",
+    "why": "Two folders can both contain `report.txt`. Check where you are before editing. An absolute path like `/home/lea/lab/report.txt` starts at the root, `/`. A relative path like `report.txt` starts in your current folder.",
+    "choices": [
+      {
+        "example": "`pwd` means print working directory. Read `/home/lea/lab` from left to right. The lab folder is inside lea, which is inside home.",
+        "other": "Bash keeps the current path in a variable called PWD. Run `echo \"$PWD\"` to print that value. If you followed a shortcut, `pwd -P` can show the physical path behind it."
+      },
+      {
+        "example": "`cd` means change directory. `/` means the root, the top folder of the whole system.\n`&&` tells Bash to run the next command only if the move succeeds.\n`pwd` prints the current folder. Seeing `/` confirms you reached the top.",
+        "other": "Run `cd /` first. If it succeeds, enter `pwd` on the next line. This lets you check the move yourself. The one-line version checks it automatically."
+      },
+      {
+        "example": "`cd ..` moves up one folder from `/home/lea/lab` to `/home/lea`. The `&&` runs `pwd` only after that move succeeds.",
+        "other": "Use `cd /home/lea && pwd` to reach that exact folder from anywhere. Use `..` when you want the parent of wherever you are."
+      },
+      {
+        "example": "Bash expands `~` to your home folder. `cd` moves there and `&& pwd` prints the location if the move worked.",
+        "other": "Run `cd` without an address, then `pwd`. Bash uses your home folder by default."
+      }
+    ]
+  },
+  {
+    "what": "A directory listing shows the names inside a folder. You can also ask for the owner, size, permissions and time of the last change.",
+    "why": "A configuration file can look missing because its name starts with a dot. A more detailed listing can also explain why you cannot edit it.",
+    "choices": [
+      {
+        "example": "`ls` shows ordinary names here. The folder data and file report.txt are visible. Dot names stay hidden.",
+        "other": "Use `ls -1` to print one name per line. That flag is the number one."
+      },
+      {
+        "example": "Capital `-A` includes hidden names like `.notes` while skipping the entries for this folder and its parent.",
+        "other": "Use `ls -a` to include `.` and `..` too. The extra entries explain the two-dot shortcut."
+      },
+      {
+        "example": "In `-lh` the letter l requests details and h makes sizes readable. Lea owns this file. Its size appears as `2.0K`.",
+        "other": "Use `stat report.txt` for the exact size in bytes and more timestamps."
+      },
+      {
+        "example": "The `-d` option lists the folder itself. Without it, `ls data` lists the contents.",
+        "other": "Use `stat data` when you need the folder’s owner and permissions too."
+      }
+    ]
+  },
+  {
+    "what": "A workspace is a folder where you keep the files for one job. A folder can hold other folders, while a regular file holds content.",
+    "why": "Giving each project its own folder keeps a new draft separate from an older file with the same name. Create the folder structure before saving results into it.",
+    "choices": [
+      {
+        "example": "`mkdir` makes a folder. The relative name `notes` puts it in the working directory. Success is usually quiet.",
+        "other": "Open the working folder in Files and choose New Folder. Enter `notes` to see it appear."
+      },
+      {
+        "example": "The `-p` flag creates missing parents. Bash passes one path to mkdir, which creates project before data and raw.",
+        "other": "Make `project`, then `project/data`, then `project/data/raw` using separate `mkdir` commands to inspect each step."
+      },
+      {
+        "example": "`touch` creates an empty file if the name is free. On an existing file it updates timestamps and preserves content.",
+        "other": "Start a new document in a text editor and save it under an unused name when you want to enter content immediately."
+      },
+      {
+        "example": "`stat` reads file details. `-c` selects a format. `%s` requests bytes, so zero means an empty file.",
+        "other": "Use `wc -c < draft.txt` for a byte count from a stream. It can also count output from another program."
+      }
+    ]
+  },
+  {
+    "what": "Bash reads your command as a list of words. Quotes keep a name with spaces together. An unquoted wildcard can expand into several matching names.",
+    "why": "A single space can turn one filename into two arguments. Preview a pattern with `ls` before using those names in a command that changes files.",
+    "choices": [
+      {
+        "example": "The quotes keep `day one.txt` together. Without them Bash asks `ls` about two different paths.",
+        "other": "Use `ls day\\ one.txt` to protect just the space. Quotes are easier for many spaces."
+      },
+      {
+        "example": "The backslash protects the following space. It disappears before `ls` receives the name.",
+        "other": "Write `ls 'day one.txt'` to keep all the enclosed characters literal."
+      },
+      {
+        "example": "`*` matches a sequence of characters. Bash finds ordinary names ending in `.txt` here and passes them to ls.",
+        "other": "Use `find . -maxdepth 1 -name '*.txt'` to include hidden matches too. Quotes leave matching to find."
+      },
+      {
+        "example": "The question mark matches one character after log. It accepts log1.txt and skips log12.txt.",
+        "other": "Use `ls log[0-9].txt` when that one character must be a digit. This skips logA.txt too."
+      }
+    ]
+  },
+  {
+    "what": "A viewer shows the contents of a text file. An editor also lets you change and save them. Some tools show just the first or last lines.",
+    "why": "When a long log ends with an error, reading the last few lines is quicker than scrolling through the entire file.",
+    "choices": [
+      {
+        "example": "`cat` prints all four lines of list.txt from tea through milk.",
+        "other": "Try `less list.txt` for a long file. Read one screen at a time and press `q` to return."
+      },
+      {
+        "example": "`head` starts at the beginning. `-n 2` limits the output to tea and rice.",
+        "other": "Use `sed -n '1,2p' list.txt` to print lines one and two. A different range lets you inspect the middle."
+      },
+      {
+        "example": "`tail` reads from the end. `-n 2` keeps oats and milk in their original order.",
+        "other": "In `less list.txt` press `G` to jump to the end and scroll up for context."
+      },
+      {
+        "example": "`nano` opens a file for editing. In a real session use Ctrl+O and Enter to save, then Ctrl+X to leave. Here you see a preview.",
+        "other": "Open the file in Text Editor. Save a copy under another name to preserve the original."
+      }
+    ]
+  },
+  {
+    "what": "A copy creates a second file. A rename gives the existing file a different name. A move can also change the folder it lives in.",
+    "why": "Copy a draft before experimenting if you need the original. Rename it when you want one final version. Check the destination first because an existing file could be replaced.",
+    "choices": [
+      {
+        "example": "`cp` copies the first path to the second. `-i` asks before replacing a file. The preview shows both names.",
+        "other": "In Files use Copy and Paste, then rename the duplicate. Check that both names remain."
+      },
+      {
+        "example": "`mv` gives the source the second name. `-i` asks if that name is taken. Only the new name remains after a rename.",
+        "other": "Select the file in Files and press F2. Type `final.txt` and check it before confirming."
+      },
+      {
+        "example": "`-r` includes all the files below notes. `-i` asks before replacements. The example assumes a new destination.",
+        "other": "Use `cp -ai notes backup` to preserve extra details such as timestamps. Check first whether backup already exists."
+      },
+      {
+        "example": "`diff` compares files. `-q` reports differences without listing changed lines. Equal files give no output.",
+        "other": "Try `cmp draft.txt copy.txt` to find the first different byte. It also stays quiet for a match."
+      }
+    ]
+  },
+  {
+    "what": "Removing a file takes away its name in a directory. Terminal removal can bypass Trash. Removing an empty folder is a separate operation.",
+    "why": "An extra file inside a folder may be the only copy of someone’s work. This simulation lets you inspect the folder, decline removal and verify that the file is still there.",
+    "choices": [
+      {
+        "example": "`ls -A` includes hidden entries. Seeing draft.txt means notes is not empty.",
+        "other": "Open notes in Files and press Ctrl+H to include hidden names. Inspect the list before deciding what to keep."
+      },
+      {
+        "example": "`rm` requests removal. `-i` asks first and the simulation answers `n` for no. The file stays.",
+        "other": "For a real file you might need later, choose Move to Trash in Files where supported. Restore it before emptying Trash."
+      },
+      {
+        "example": "`rmdir` only removes an empty directory. This folder contains a file, so the operation stops.",
+        "other": "Check the contents in Files. To set the folder aside without losing files, move it to an archive folder instead."
+      },
+      {
+        "example": "`test -e` checks for a path. `&&` runs `echo kept` only when the path exists.",
+        "other": "Use `ls -ld draft.txt` to see details or an error explaining why the path is missing."
+      }
+    ]
+  },
+  {
+    "what": "Most commands can read input and write a result. Redirection changes where that text comes from or goes. Error messages normally use a separate channel.",
+    "why": "A report needs to survive after the terminal closes. Choosing the right operator lets you save the next result without losing earlier lines.",
+    "choices": [
+      {
+        "example": "`echo` prints tea followed by a line break. The destination is the screen.",
+        "other": "Try `printf '%s\\n' tea` for precise control over line breaks."
+      },
+      {
+        "example": "`>` sends tea to a file. It can empty an existing file before writing. This preview shows the resulting contents.",
+        "other": "To see and save a line, use `echo tea | tee fresh.txt` with a new name. This can also overwrite a file."
+      },
+      {
+        "example": "`>>` adds milk after the existing line tea, keeping both.",
+        "other": "Run `echo milk | tee -a log.txt` to append and see the added line too."
+      },
+      {
+        "example": "`<` feeds the file to `wc`. The `-l` flag counts line breaks. There are two here.",
+        "other": "Run `wc -l log.txt` to include the filename beside the count."
+      }
+    ]
+  },
+  {
+    "what": "A pipe, written `|`, sends the text printed by one command into the next. Each command handles one small part of a job.",
+    "why": "For a shopping list containing tea, milk and tea, a line count gives three. To learn how many of each item you need, group matching lines and count each group.",
+    "choices": [
+      {
+        "example": "`wc -l` counts newline characters. All three sample lines end in a newline.",
+        "other": "Use `awk 'END {print NR}' items.txt` to count records including a final line without a newline."
+      },
+      {
+        "example": "`sort` arranges lines for display so the two teas become neighbors. The file stays unchanged.",
+        "other": "Sort a copy of the item column in a spreadsheet. Keep related columns together if the rows contain other values."
+      },
+      {
+        "example": "The pipe feeds ordered lines to `uniq`. Adjacent copies of tea collapse to one.",
+        "other": "Use `sort -u items.txt` to sort and keep distinct lines in one command."
+      },
+      {
+        "example": "`sort` groups equal lines. The pipe gives them to `uniq -c` for counting. You see one milk and two teas.",
+        "other": "Try `awk '{n[$0]++} END {for (x in n) print n[x],x}' items.txt` to count in one pass. Row order may differ."
+      }
+    ]
+  },
+  {
+    "what": "A text search checks the contents of a file one line at a time. A pattern describes the text you want to find.",
+    "why": "If an app stops working, two error messages can be buried in thousands of routine updates. Line numbers help you return to the surrounding events.",
+    "choices": [
+      {
+        "example": "`grep` looks for uppercase ERROR anywhere on each line. Mixed-case Error is skipped.",
+        "other": "Use `grep -F ERROR app.log` to treat a search string literally, useful for punctuation."
+      },
+      {
+        "example": "`-i` ignores case and `-n` adds line numbers. Both spellings appear at lines two and four.",
+        "other": "Try `grep --ignore-case --line-number error app.log` for the same options in a readable long form."
+      },
+      {
+        "example": "`-v` reverses the match. Only lines without uppercase INFO appear.",
+        "other": "Use `awk '!/INFO/' app.log` if you also plan to select fields from those lines."
+      },
+      {
+        "example": "`-i` accepts both spellings. `-c` counts matching lines. Two hits on one line would still count once.",
+        "other": "Use `grep -i error app.log | wc -l` to separate finding and counting. Remove the last command to review the matches."
+      }
+    ]
+  },
+  {
+    "what": "A file search starts in a folder and checks the entries below it. Tests such as name, type and size decide which paths to show.",
+    "why": "If you remember that your data ends in `.csv` but forget which folder holds it, a recursive search checks the subfolders for you.",
+    "choices": [
+      {
+        "example": "The dot starts here. `-type d` selects directories, including the starting folder itself.",
+        "other": "Try `tree -d -a` if tree is installed. Indentation makes nesting easy to see."
+      },
+      {
+        "example": "`find` visits subfolders. `-type f` selects regular files. Quotes pass the pattern to find for checking at every level.",
+        "other": "In Files search for `.csv` from the same starting folder. Check the endings because partial matches may appear."
+      },
+      {
+        "example": "Start under data. `-type f` limits results to files. `-size +1M` keeps those larger than one mebibyte.",
+        "other": "Use `find data -type f -size +1048576c` for the same cutoff expressed in bytes."
+      },
+      {
+        "example": "`command -v` asks how the shell resolves a name. Here Python lives at `/usr/bin/python3`.",
+        "other": "Use `type -a python3` in Bash to see all matches when several versions are installed."
+      }
+    ]
+  },
+  {
+    "what": "A field is one part of a row. In `tea,2` the comma separates the product from its quantity. Text tools can select fields, replace words or add numbers.",
+    "why": "A receipt may contain many rows when all you need is the total. These examples assume simple fields. Use a CSV reader when values contain quoted commas.",
+    "choices": [
+      {
+        "example": "`-d,` tells cut where to split each row. `-f1` prints the first field, the product name.",
+        "other": "Use `awk -F, '{print $1}' cart.csv` if you want to filter rows too."
+      },
+      {
+        "example": "`tr` maps lowercase letters to uppercase. The input file stays unchanged.",
+        "other": "Use `awk '{print toupper($0)}' cart.csv` to combine capitalization with calculations."
+      },
+      {
+        "example": "`sed` substitutes oats for the first tea on each line. The file still says tea.",
+        "other": "In a text editor, use Find and Replace on a copy when you want to review individual changes."
+      },
+      {
+        "example": "The comma separates fields. `$2` is quantity. `s+=$2` adds each quantity to a total and `END` prints it once. Two plus three gives five.",
+        "other": "In a spreadsheet put the quantities in column B and use `=SUM(B1:B2)` to inspect both contributing cells."
+      }
+    ]
+  },
+  {
+    "what": "A user is an account. A group is a collection of accounts that can share access. Linux also identifies both by numbers.",
+    "why": "If a teammate can read a shared file and you cannot, compare the file’s group with your own groups before asking for access.",
+    "choices": [
+      {
+        "example": "`id` prints the numeric user ID, primary group ID and group memberships. Lea belongs to lea and team.",
+        "other": "Use `whoami` followed by `groups` when names are enough and you do not need the numbers."
+      },
+      {
+        "example": "`-G` requests all group IDs and `-n` converts them to names. The result includes lea and team.",
+        "other": "Run `groups` for a short list you can compare with a file’s group."
+      },
+      {
+        "example": "`groups` prints the group names for your current session. Here team is a shared group.",
+        "other": "Run `id -Gn` for the same names or leave off n to compare numeric IDs."
+      },
+      {
+        "example": "`getent` retrieves the account entry for lea. The colon-separated fields include her home folder and login shell.",
+        "other": "Open Ubuntu Settings and look under Users to check the local account name. For the login shell use `getent passwd lea | cut -d: -f7`."
+      }
+    ]
+  },
+  {
+    "what": "File permissions say who may read, write or run a file. Three sets apply to its owner, group and everyone else. In each set, add 4 for read, 2 for write and 1 for execute.",
+    "why": "A script can be readable but refuse to start directly. Reading the permission bits helps you identify exactly which permission is missing.",
+    "choices": [
+      {
+        "example": "`stat -c` requests one field. Capital `%A` shows a file marker followed by three permission groups. The owner can read and write. The group can only read.",
+        "other": "Use `ls -l run.sh` to see the same letters alongside the owner and group names."
+      },
+      {
+        "example": "Lowercase `%a` prints permission digits. Six combines read and write, four grants read, and zero grants no permissions through those bits.",
+        "other": "Use `stat -c %A run.sh` to read the letters directly. The case of the final letter matters."
+      },
+      {
+        "example": "`chmod` changes permissions. `u` selects the owner and `+x` adds execute permission. The sample moves from 640 to 740.",
+        "other": "In Files open Properties and check Permissions. For the exact starting mode here, `chmod 740 run.sh` gives the same result but replaces all three sets."
+      },
+      {
+        "example": "`600` grants the owner read and write and sets group and other mode bits to zero. This preview shows the new settings.",
+        "other": "Use `chmod u=rw,go= memo.txt` to spell out the same permissions. Both forms replace the existing mode bits."
+      }
+    ]
+  },
+  {
+    "what": "A hard link gives one file another name. A symbolic link is a small file containing a path to a target, much like a shortcut.",
+    "why": "When the original name changes, a shortcut can break. Knowing which kind of link you have helps you predict whether the second name will still work.",
+    "choices": [
+      {
+        "example": "`ln` creates a second name for the same file. Both names lead to inode 42, so edits through either name affect the same contents.",
+        "other": "Use `ln -s note.txt twin.txt` when you need a shortcut across filesystems. It depends on the target path staying valid."
+      },
+      {
+        "example": "The `-s` flag creates a symbolic link. The shortcut stores the path note.txt and follows it when opened.",
+        "other": "In Files use Create Link if available. A hard link via `ln note.txt twin.txt` is another option on the same filesystem if the target name may change."
+      },
+      {
+        "example": "`readlink` reads the path stored inside the shortcut. The relative text note.txt is interpreted from the shortcut’s own folder.",
+        "other": "Run `ls -l shortcut` to see the stored path next to the link name and permissions."
+      },
+      {
+        "example": "`-i` adds inode numbers. The matching number 42 on the same filesystem shows that both names refer to one file.",
+        "other": "Compare `stat -c '%d %i' note.txt twin.txt` to check both the device number and inode when the files may live on different drives."
+      }
+    ]
+  },
+  {
+    "what": "A filesystem organizes stored files. A mount point is the folder where that filesystem appears in Linux. Different folders can live on different devices.",
+    "why": "Your home folder can be full even when another drive has space. Check which filesystem holds the destination, then check which folders use space there.",
+    "choices": [
+      {
+        "example": "`lsblk` lists storage devices. `-o` picks the columns. The indented partition vda1 belongs to vda and contains the mounted root filesystem.",
+        "other": "Open Ubuntu’s Disks app to inspect the same device and partitions visually. This task only requires viewing them."
+      },
+      {
+        "example": "`df` measures the filesystem containing `/`. The flag `-h` makes units readable. The sample has 16 GB available.",
+        "other": "Use `df -h` without a path to compare all mounted filesystems. Find the row whose mount point is `/`."
+      },
+      {
+        "example": "`du` estimates disk usage. `-s` gives one total and `-h` uses readable units. The data folder uses about 1.2 GB.",
+        "other": "Try `du -h --max-depth=1 data` to see which immediate subfolders contribute most."
+      },
+      {
+        "example": "`findmnt` looks up a mount. Here the path `/` uses the ext4 filesystem on `/dev/vda1`.",
+        "other": "Use `df -T /` to see the filesystem type and free space together."
+      }
+    ]
+  },
+  {
+    "what": "A process is one running instance of a program. It has its own process ID, or PID. The processor does its work and memory holds data it needs right now.",
+    "why": "If the computer feels slow, first look for busy programs and check available memory. A small free-memory number alone can be misleading because Linux caches files.",
+    "choices": [
+      {
+        "example": "`ps` takes a snapshot. `-u lea` limits the list to Lea’s processes. Each row has a PID and a command name.",
+        "other": "Use `top -u lea` for a changing list. Press `q` when you have found the process."
+      },
+      {
+        "example": "`top` refreshes CPU and memory figures and ranks processes. The preview freezes one moment. Press `q` in a real session to leave.",
+        "other": "Open System Monitor and sort Processes by CPU usage to find busy programs visually."
+      },
+      {
+        "example": "`free` summarizes memory. `-h` chooses readable units. Of 8 GiB installed, about 3 GiB is available for more work in this sample.",
+        "other": "Open System Monitor and choose Resources to see how memory use changes over time."
+      },
+      {
+        "example": "`uptime` shows time since boot and average load over one, five and fifteen minutes. Load measures work running or waiting and is not a percentage.",
+        "other": "Type `top` and read the first line for uptime and load beside a live process list."
+      }
+    ]
+  },
+  {
+    "what": "A shell job is a command or pipeline started from your terminal. A foreground job receives your keyboard input. A background job lets you keep using the prompt.",
+    "why": "You might want to check a file while a long task is running. Job control lets you switch tasks without starting the work again.",
+    "choices": [
+      {
+        "example": "`sleep 20` waits for 20 seconds. The final `&` returns the prompt immediately. The shell gives the job number 1 and PID 614.",
+        "other": "Start `sleep 20` in a second terminal to keep the first prompt free without using job numbers."
+      },
+      {
+        "example": "`jobs` lists tasks managed by this shell. Lowercase `-l` includes process IDs. This separate example starts with job 1 suspended.",
+        "other": "Use `jobs -s` when you only want stopped jobs. Use it in the shell where those jobs started."
+      },
+      {
+        "example": "`bg` resumes a stopped job in the background. `%1` means shell job one. You can keep typing at the prompt.",
+        "other": "When the stopped job is the current one, `bg` alone resumes it. Check the plus marker in `jobs` first."
+      },
+      {
+        "example": "`fg` brings job one to the foreground. The terminal waits for it and sends keyboard input to it.",
+        "other": "Use `fg` alone for the current job. Use the number when several jobs are waiting."
+      }
+    ]
+  },
+  {
+    "what": "A service is a program managed in the background. On Ubuntu, systemd manages many services and keeps a journal of their messages.",
+    "why": "A web service can be set to start at boot yet be stopped now. Check its current status and recent messages to learn when it failed.",
+    "choices": [
+      {
+        "example": "`status` asks systemd about the named service right now. Active and running means the sample process is up.",
+        "other": "Try `systemctl is-active demo.service` for the short state a script can check."
+      },
+      {
+        "example": "`is-enabled` checks startup configuration. An enabled service may still be stopped right now.",
+        "other": "Run `systemctl list-unit-files demo.service` to see the setting beside the vendor preset."
+      },
+      {
+        "example": "`-u` selects a service. `-n 5` keeps its five most recent entries. Follow their times to see how startup progressed.",
+        "other": "Use `systemctl status demo.service` for a short log excerpt alongside the current status. It may show a different number of lines."
+      },
+      {
+        "example": "`-b` limits the journal to this boot. `-p err` selects errors and more severe messages. An empty result only covers that filter.",
+        "other": "Try `journalctl --boot=0 --priority=err` for the same query with spelled-out options."
+      }
+    ]
+  },
+  {
+    "what": "A package bundles software and information about the other software it needs. Ubuntu uses APT to plan installations and dpkg to track installed packages.",
+    "why": "Before adding a tool, check whether you already have it and see what else the computer would install. This lesson only previews changes.",
+    "choices": [
+      {
+        "example": "The command searches Ubuntu’s package index. The pattern `^tree$` means the whole name must be tree. The first symbol marks the start and the dollar sign marks the end.",
+        "other": "Use `apt-cache search --names-only '^tree$'` to limit matching to package names explicitly."
+      },
+      {
+        "example": "`apt show` reads package information from the local index. The description explains what tree does before you install it.",
+        "other": "Use `apt-cache show tree` for the recorded metadata, which can include multiple available versions."
+      },
+      {
+        "example": "`dpkg -s` reads the installed package record. The status here confirms that Bash is installed.",
+        "other": "Try `apt list --installed bash` to see the installed version in a short listing."
+      },
+      {
+        "example": "For apt-get, `-s` means simulate. The planner lists what it would install and leaves packages unchanged.",
+        "other": "Use `apt-get --simulate install tree` to spell out the precaution. Keep the simulation option in this exercise."
+      }
+    ]
+  },
+  {
+    "what": "A network interface connects your PC to a network. A route chooses the next stop for traffic. A DNS resolver translates a name into an address.",
+    "why": "These are separate steps. A computer may have an address yet fail to look up a site by name. Check each step to narrow down the problem.",
+    "choices": [
+      {
+        "example": "`-brief` puts each interface on one line. `lo` is the computer talking to itself. The sample network link eth0 has its own address.",
+        "other": "Open Settings and inspect the current network connection’s details for its address. Use `ip address show` for more detail in a terminal."
+      },
+      {
+        "example": "`default` means destinations with no more specific route. `via` names the next stop and `dev` names the outgoing interface.",
+        "other": "Open the connection details in Settings and read Gateway. Use `ip route` to compare this default with other routes."
+      },
+      {
+        "example": "`hostname` prints the machine’s configured name. Here the answer is lab-pc. It identifies the device rather than the signed-in person.",
+        "other": "In Ubuntu Settings open About and read Device Name. On systemd machines `hostnamectl --static` reads the configured static name."
+      },
+      {
+        "example": "`resolvectl` shows how the computer looks up names. The sample assigns a DNS server to eth0.",
+        "other": "Use `resolvectl dns` to list just the servers by connection. The full status also shows other resolver settings."
+      }
+    ]
+  },
+  {
+    "what": "An archive collects files and paths into one file. Compression makes the bundle smaller when possible. A checksum is a short value calculated from the bytes.",
+    "why": "When sharing a folder, you want its structure preserved and a way to check the copy. Inspect the list of files before extracting into an empty folder.",
+    "choices": [
+      {
+        "example": "`c` creates the archive, `z` compresses it and `f` says the next word names the archive. The final notes is the source folder.",
+        "other": "In Files select notes and choose Compress. Select a new archive name to preserve existing archives."
+      },
+      {
+        "example": "`t` lists members, `z` handles gzip and `f` introduces the archive name. This only previews stored paths.",
+        "other": "Open the file in Archive Manager and browse its contents before choosing whether to extract."
+      },
+      {
+        "example": "`x` extracts files and `-C empty` uses an existing empty folder as the destination. The archived notes folder appears inside it.",
+        "other": "Use Archive Manager’s Extract option and choose a fresh folder. Inspect the stored paths first and only extract a trusted archive."
+      },
+      {
+        "example": "`sha256sum` calculates a fingerprint from the file’s bytes. The preview is shortened. Compare the entire value when checking a real file.",
+        "other": "Use `openssl dgst -sha256 notes.tar.gz` to calculate the same digest with a different tool. Compare against a trusted value."
+      }
+    ]
+  },
+  {
+    "what": "A shell variable gives a value a name. Exporting it passes that value to programs started from this shell. `PATH` lists folders the shell searches for programs.",
+    "why": "A script might run from one terminal but fail from another. Comparing their settings can explain which value or search folder is missing.",
+    "choices": [
+      {
+        "example": "The assignment gives COURSE the value linux in this shell. Bash expects no spaces around the equals sign. An ordinary new variable stays local.",
+        "other": "Use `read -r COURSE` and type linux on the next line when the value should come from a person."
+      },
+      {
+        "example": "`export` marks COURSE for programs this shell starts later. Programs already running keep their existing environment.",
+        "other": "Set `COURSE=linux` first and then run `export COURSE`. Two steps help when you need to inspect a value before sharing it."
+      },
+      {
+        "example": "`printenv` reads the exported variable by name. This example starts with COURSE already exported, so it prints linux.",
+        "other": "Use `echo \"$COURSE\"` to inspect the shell’s own value. It can also see a variable that has not been exported."
+      },
+      {
+        "example": "Bash expands `$PATH`. Each colon separates one folder from the next. For external programs the folder order helps decide which copy runs.",
+        "other": "Use `printenv PATH | tr ':' '\\n'` to display one search folder per line."
+      }
+    ]
+  },
+  {
+    "what": "A Bash script is a text file containing shell commands. Arguments supply values each time you run it, so the same steps can work with different inputs.",
+    "why": "If you repeat a report every day, put the steps in one script. Pass today’s filename as an argument instead of editing the file each morning.",
+    "choices": [
+      {
+        "example": "`cat` displays the script without running it. The first line chooses Bash for direct execution. The next line greets the first argument, `$1`.",
+        "other": "Open `less greet.sh` to inspect a longer script one screen at a time. Press `q` to leave."
+      },
+      {
+        "example": "`bash` reads the file greet.sh. Lea is its first argument. The script puts that value in place of `$1` and prints Hi Lea.",
+        "other": "When the script is trusted, executable and has the shown first line, `./greet.sh Lea` starts it directly."
+      },
+      {
+        "example": "`-n` asks Bash to parse the script without executing its commands. A clean parse cannot guarantee the script does the right thing.",
+        "other": "Use `shellcheck greet.sh` if installed. It also identifies common quoting and variable mistakes that valid syntax can hide."
+      },
+      {
+        "example": "Quotes group Ari and Lee into one argument. The script receives the complete name in `$1` and prints both words.",
+        "other": "Use `bash greet.sh Ari\\ Lee`. The backslash protects the space. Quotes are easier for longer names."
+      }
+    ]
+  },
+  {
+    "what": "A command leaves a number called its exit status. Zero normally means success. A condition uses this signal to decide what to do next.",
+    "why": "A report should only run if its data file exists. A check can stop the next step and tell you exactly what was missing.",
+    "choices": [
+      {
+        "example": "`test -f` checks for a regular file. The `&&` runs the greeting only when the check succeeds.",
+        "other": "Write `[ -f data.csv ] && echo ready` for the same check. Keep spaces inside the brackets."
+      },
+      {
+        "example": "The file check fails in this example. `||` runs the command on the right when the command on the left fails.",
+        "other": "Use `if [ ! -f absent.csv ]; then echo missing; fi` when you have several steps to run for the missing case."
+      },
+      {
+        "example": "`-d` tests whether data is a directory. A successful check runs the commands after then. The word fi ends the branch.",
+        "other": "Write `test -d data && echo folder` when a single action is enough."
+      },
+      {
+        "example": "`false` deliberately fails. `$?` expands to the exit status of the most recent command. Here the printed status is 1.",
+        "other": "Use `false || echo failed` when you need a message on failure without displaying the exact number."
+      }
+    ]
+  },
+  {
+    "what": "A loop repeats a command for each item. A function gives a group of commands a name so you can reuse it with new inputs.",
+    "why": "If you have 30 files, a loop saves 30 rounds of typing. First print the names to confirm which files the loop would visit.",
+    "choices": [
+      {
+        "example": "Each pass assigns a different word to x. Quoting `$x` keeps the item intact while echo prints it.",
+        "other": "Use `printf '%s\\n' red blue` to print the same list without a loop. Choose a loop when each item needs more work."
+      },
+      {
+        "example": "The shell expands `*.csv` to the matching names. The loop prints one name at a time. In the sample both a.csv and b.csv exist.",
+        "other": "Use `find . -maxdepth 1 -name '*.csv' -type f` to list matching files even when none exist. A default Bash glob can remain literal without matches."
+      },
+      {
+        "example": "The braces define greet. Inside the function `$1` means its first argument. Calling it with Lea produces Hi Lea.",
+        "other": "Put the greeting in greet.sh and call `bash greet.sh Lea` to reuse it from other terminal sessions."
+      },
+      {
+        "example": "The loop sets x to 1, 2 and 3. Bash evaluates `$((x*x))` as arithmetic before echo prints each square.",
+        "other": "Try `awk 'BEGIN {for(i=1;i<=3;i++) print i*i}'` for the same sequence using a numeric counter."
+      }
+    ]
+  },
+  {
+    "what": "A scheduler starts a job at a chosen time. Cron uses a line with five time fields and a command. A systemd timer can start a service on a schedule.",
+    "why": "A daily report should run even when you forget to open the terminal. Check the timezone and the exact script path before relying on the schedule.",
+    "choices": [
+      {
+        "example": "The plus sign introduces a date format. `%F` gives the date and `%R` gives hours and minutes on a 24-hour clock.",
+        "other": "Try `date '+%Y-%m-%d %H:%M'` to specify each piece individually and change the order when needed."
+      },
+      {
+        "example": "`timedatectl` reports clock settings. The timezone here is Asia/Kolkata. Compare it with the timezone used by your scheduler.",
+        "other": "Open Settings and check Date & Time. In a terminal `date +%Z` shows the current abbreviation, which can be ambiguous."
+      },
+      {
+        "example": "`-l` lists this user’s cron entries. The first two fields select minute zero and hour nine. A final weekday field of 1 means Monday.",
+        "other": "Use `crontab -l | grep report.sh` to narrow a long list to this script. Read the full list when checking timezone settings."
+      },
+      {
+        "example": "`list-timers` shows upcoming activations. Look at NEXT for the planned time and UNIT for the timer’s name.",
+        "other": "Run `systemctl status report.timer` to inspect just this timer and its next trigger."
+      }
+    ]
+  },
+  {
+    "what": "Troubleshooting means testing possible causes against evidence. Here a report job starts, but its output file never appears.",
+    "why": "A full disk and a folder that blocks writing can look alike. Check space, the error text and the account running the job before changing anything.",
+    "choices": [
+      {
+        "example": "`-l` shows details. `-d` inspects the directory itself. Only the owner Sam has a write bit here. The job runs as Lea.",
+        "other": "Use `stat -c '%U %G %A' reports` for just the owner, group and permission letters. These are the fields that matter for this diagnosis."
+      },
+      {
+        "example": "`df` checks the filesystem holding reports. The sample still has 16 GB available, so a full disk is unlikely here.",
+        "other": "Use `df -h .` if you are already inside reports. The dot selects the current folder."
+      },
+      {
+        "example": "The word denied is the clue. `-i` ignores capitalization. Two matching lines point toward an access problem.",
+        "other": "Use `less report.log` and search with `/denied` to read the events immediately before each error."
+      },
+      {
+        "example": "`sort` puts equal messages together. `uniq -c` counts each group. Two denials with space available support checking Lea’s access to the destination.",
+        "other": "Try `grep -ic 'permission denied' report.log` to count only that error. Use the grouped list when you need to compare several failures."
+      }
+    ]
+  },
+  {
+    "what": "HTML gives a page structure. A tag marks the role of text, such as a heading or a paragraph. CSS can change how that role looks.",
+    "why": "A visitor using a screen reader can jump between headings. A large title styled as a paragraph will be missing from that list.",
+    "example": "The opening tag `<p>` starts a paragraph. The closing tag `</p>` ends it. Tea shop is the content.\nChoose `<h1>` to mark the main heading. Use `<h2>` for a section within the shop, such as Today’s specials.",
+    "other": "When native headings are impossible in an existing component, `<div role=\"heading\" aria-level=\"1\">Tea shop</div>` supplies heading semantics. Prefer the shorter native h1 when you control the markup."
+  },
+  {
+    "what": "Alternative text is a short replacement for the information an image conveys. HTML stores it in the `alt` attribute.",
+    "why": "If a product photo fails to load or a customer uses a screen reader, the description should still help them choose the product.",
+    "example": "The example starts with `alt=\"photo.jpg\"`. The filename says nothing about the mug.\nTry a description that mentions its blue color and material. For a decoration with no useful information, an empty alt is appropriate.",
+    "other": "Put the product details in visible text next to the image so everyone can read them. If that text already conveys everything the image adds, `alt=\"\"` avoids announcing it twice."
+  },
+  {
+    "what": "A label gives a form field a readable name. Its `for` value can point to the field’s unique `id`.",
+    "why": "A linked label tells assistive technology what to ask for. On a real form it also gives users a larger area to click.",
+    "example": "The label points to `first`, but the field is called `email`. The browser cannot link those two names.\nSelect the version where both names are `email`. In a working form, clicking Email will now focus that field.",
+    "other": "Wrap the input inside its label with `<label>Email <input type=\"email\"></label>`. Nesting works for a simple row. Separate IDs let the label and field sit farther apart."
+  },
+  {
+    "what": "A CSS selector identifies which elements receive a style. The declarations inside braces say what changes.",
+    "why": "A shop may want to highlight just the last product. A broad selector can accidentally recolor every item on the page.",
+    "example": "The selector `span` matches all three labels. The rule gives every match a purple background and white text.\nTry `span:last-child`. Only the span that is the final child of its parent matches here.",
+    "other": "Give the chosen item a class called featured and style `.featured`. This keeps the emphasis on that product even if you reorder the shelf."
+  },
+  {
+    "what": "The CSS box model divides an element into content, inner space called padding, a border and outer space called margin.",
+    "why": "An element declared 100 pixels wide can take more room than expected. Understanding the layers helps you fix overflowing layouts.",
+    "example": "The content is 100 pixels wide. With zero padding, the two 2-pixel borders bring the width to 104.\nTry 16 pixels of padding. Add 16 on each side for an outside width of 136. Margin would add space beyond that box.",
+    "other": "Set `box-sizing: border-box` and `width: 136px` with the same padding and borders. The width now includes the padding and borders, making a fixed layout easier to predict."
+  },
+  {
+    "what": "Flexbox arranges items along a row or column. The `justify-content` property controls how items use spare room along that direction.",
+    "why": "A navigation bar can have different text lengths and screen widths. A distribution rule handles remaining space without guessing a separate margin for every label.",
+    "example": "The example places Tea, Rice and Oats in a row. With `flex-start` the leftover space stays after the last item.\nSwitch to `space-between`. The available space goes into the two gaps, leaving the ends aligned with the shelf.",
+    "other": "Use a fixed `gap: 12px` with `justify-content: center` for a compact group. The spaces stay the same as the container grows, while space-between stretches them."
+  },
+  {
+    "what": "CSS Grid divides a container into rows and columns. A track sized at `1fr` gets one share of the available space.",
+    "why": "A catalog needs the second row to line up with the first even when the product names have different lengths.",
+    "example": "The first setting uses one column, so six items occupy six rows. Change the repeat count to three.\nGrid creates three equal columns. Six products now fill two rows and the gap stays five pixels.",
+    "other": "Write `grid-template-columns: 1fr 1fr 1fr` for the same three columns. The expanded form makes it easy to give just the middle column two shares."
+  },
+  {
+    "what": "A responsive layout changes as the available width changes. Here `auto-fit` tries to fit columns, and `minmax` gives each a minimum width.",
+    "why": "The same shelf may sit in a narrow sidebar or a wide page. You want labels to remain readable wherever the shelf is placed.",
+    "example": "One 80-pixel column fits at 130 pixels. Two need 80 plus an 8-pixel gap plus another 80.\nAt 168 pixels the second column fits. A third requires 256 pixels because there are now two gaps.",
+    "other": "Use a CSS container query to switch to two columns at 168 pixels and three at 256. Choose explicit breakpoints when the layout needs to change in other ways at the same time."
+  },
+  {
+    "what": "Keyboard focus is the control that receives your next keystroke. A focus ring makes that position visible.",
+    "why": "Someone using Tab needs to know which button Enter will activate. A faint ring is easy to miss beside a busy product list.",
+    "example": "The preview uses a class to show what focus would look like. Start with a one-pixel outline and a five-pixel offset.\nIncrease the width. Notice that the outline changes without pushing nearby content away. On a real page test each control using Tab.",
+    "other": "Use `button:focus-visible { outline: 3px solid #5034c3; outline-offset: 4px; }` so the browser applies the style when appropriate. A fixed class is useful for previews only."
+  },
+  {
+    "what": "JavaScript distinguishes numbers from text. The plus sign adds two numbers but can also join text together.",
+    "why": "A quantity from a form often arrives as text. Adding three to a typed two can unexpectedly produce 23 in a shopping cart.",
+    "example": "The quotes in `\"2\"` make it text. JavaScript converts the other value to text too and joins them as 23.\nConvert the first value with `Number(\"2\")` before adding 3. The result is now 5. Check for empty or invalid input first.",
+    "other": "For a numeric HTML input, read `field.valueAsNumber` and check `Number.isFinite` before using it. This avoids parsing the field’s text yourself."
+  },
+  {
+    "what": "Filtering visits each item and keeps only those that pass a test. The result is a new list in the original order.",
+    "why": "A shopper can narrow a catalog to affordable products and later raise the budget without losing the original prices.",
+    "example": "Compare 10, 20, 30 and 40 with a budget of 10. Only the first price is less than or equal to the limit.\nRaise the budget to 30. The test now keeps three prices and the original list still has four.",
+    "other": "Start with `const kept = []` and loop through prices with `for (const p of prices) if (p <= budget) kept.push(p)`. A loop gives more room to explain rejected entries."
+  },
+  {
+    "what": "An event is something that happens, such as a click. State is the information the app remembers between events, such as a cart count.",
+    "why": "A cart must remember previous clicks. Starting at zero inside the click handler would make the badge show one every time.",
+    "example": "The counter starts at zero outside the function. The preview simulates clicks by calling the same function repeatedly.\nEach call adds one to the saved count. Three calls produce three items. A real button can call the function through a click listener.",
+    "other": "Store the actual cart items in an array. Add one entry per click and display `cart.length`. This keeps the count consistent when a user removes an entry."
+  },
+  {
+    "what": "A request state tracks whether the app is waiting, has data, found nothing or encountered a problem.",
+    "why": "A blank order page can mean several things. A person should know whether to wait, place an order or try again.",
+    "example": "The request starts in the pending state. Looking up that state displays Loading.\nChoose empty, success and error in turn. An empty result means the request worked and returned no orders. An error calls for a retry.",
+    "other": "Write a `switch` statement with a separate branch for each state. A lookup table is shorter for text. Branches help when the error view also needs a retry button."
+  },
+  {
+    "what": "JSON is a text format for structured data. Parsing turns a JSON string into a value your code can inspect.",
+    "why": "A browser must extract the amount from a server response before it can display a price. The field name and currency unit must agree on both sides.",
+    "example": "The sample text contains a total of 12. `JSON.parse(text)` turns it into an object. Read its total field.\nThe number’s `toFixed(2)` method produces the text 12.00. Adding the dollar sign gives $12.00 for display.",
+    "other": "When using fetch, first check `response.ok` and then use `await response.json()` to read and parse the body. For a string you already have, use JSON.parse."
+  },
+  {
+    "what": "A cart summary calculates a total from quantity and unit price. Formatting is the separate step that turns a number into a readable currency amount.",
+    "why": "A customer expects the visible total to follow each quantity change. Working in whole cents helps avoid rounding errors while adding line items.",
+    "example": "One item costs 325 cents. Multiply by one, then divide the total by 100 to show $3.25.\nChange the quantity to three. The total becomes 975 cents or $9.75. The server should calculate the final price using its own product data.",
+    "other": "Use `new Intl.NumberFormat(\"en-US\", {style:\"currency\", currency:\"USD\"}).format(total / 100)` to handle currency symbols and separators. It is easier to adapt to other regions."
+  },
+  {
+    "what": "Routing matches a request’s method and path to the code that should answer. A handler is the function that prepares that answer.",
+    "why": "The same server can display a menu or create an order. It needs both the requested address and the intended action to choose correctly.",
+    "example": "Take the method GET and the path `/menu`. The example looks up that pair in a table.\nThe pair exists, so the result is Tea with a successful status. Try an unknown pair and see the missing route response.",
+    "other": "In FastAPI, register `@app.get(\"/menu\")` above a function that returns the menu. This replaces the manual lookup and can also handle changing path parameters."
+  },
+  {
+    "what": "Parsing asks whether text is valid JSON. Validation asks whether the values inside it satisfy the rules of the application.",
+    "why": "An order with zero items can be perfectly readable JSON and still be impossible to fulfill. Check both before recording it.",
+    "example": "The body contains a quantity of zero. Parsing succeeds and returns the number zero.\nThe shop accepts quantities from one through four. Zero fails that rule. Try one to see a valid order.",
+    "other": "Use a Pydantic model with `qty: int = Field(strict=True, ge=1, le=4)` to define the integer and range rules once. It also gives structured errors when the field is missing."
+  },
+  {
+    "what": "A resource is something the API manages, such as a book. The path identifies the resource and the HTTP method describes the requested action.",
+    "why": "If reading and changing a record have predictable meanings, a client can show a book without accidentally modifying it.",
+    "example": "A GET request to `/books` lists the collection. POST to the same path requests a new record.\nFor `/books/2`, compare replacing the whole record with PUT and editing only the title with PATCH. These are examples of intended actions.",
+    "other": "An application can expose explicit operations such as `POST /books/2/rename` for a specialized workflow. For ordinary edits, PATCH keeps related fields under one resource address."
+  },
+  {
+    "what": "Authentication checks who you are. Authorization checks whether that identity may perform this action on this record.",
+    "why": "A signed-in reader may be allowed to view a note while only its owner can edit it. The backend must make the decision on each edit.",
+    "example": "A guest has no verified identity, so this example asks for sign-in with 401.\nA signed-in reader receives 403 for this edit. The owner receives 200. The role selector is a teaching simulation of a server-side check.",
+    "other": "Instead of an owner-only rule, look up a list of people allowed to edit that note. A per-note permission list supports shared editing but needs a way to update and revoke access."
+  },
+  {
+    "what": "A session connects several requests to a signed-in visit. Expiry sets an end time after which the server stops accepting that session.",
+    "why": "A browser may still hold an old session reference. Checking time on the server prevents a stale reference from extending access by itself.",
+    "example": "This session lasts six minutes. After three minutes, subtract three from six to get three minutes remaining.\nAt the six-minute mark no time remains. The server treats the session as expired even if the browser still has its cookie.",
+    "other": "Record an expiry timestamp when creating the session and compare the current time with it on each request. This avoids repeatedly computing elapsed time from the start."
+  },
+  {
+    "what": "A table stores rows with the same named fields. A primary key is a value that uniquely identifies a particular row.",
+    "why": "Ari can place two orders. Looking up Ari by name cannot tell you which order to update, but the order ID can.",
+    "example": "Ask for ID 1. The query matches one row with buyer Ari and quantity two.\nThe displayed row count is one. It counts orders rather than units. A missing ID gives an empty result.",
+    "other": "For a tiny in-memory collection use a dictionary keyed by order ID and look up `orders.get(1)`. A database can enforce uniqueness across writes and keep the records after a restart."
+  },
+  {
+    "what": "The SQL clause `WHERE` tests each row before returning it. A row stays only when the test is true.",
+    "why": "A packing team may only need large orders. Filtering in the database avoids transferring every order to the application.",
+    "example": "The starting rule is `qty >= 1`. Every one of the five orders qualifies.\nRaise the minimum to four. Only the rows with quantities five and four remain. The equals sign includes a row exactly on the boundary.",
+    "other": "If you already have a short list of records, use `[o for o in orders if o[\"qty\"] >= minimum]`. This is convenient for cached rows. SQL filters before the rows travel to the app."
+  },
+  {
+    "what": "Pagination breaks an ordered list into pages. LIMIT caps how many rows come back and OFFSET tells SQL how many to skip.",
+    "why": "A screen only has room for a few results. A stable order keeps records from appearing randomly on different pages.",
+    "example": "Sort by the unique order ID. With two rows per page, page one skips zero and returns IDs one and two.\nFor page two, skip `(2 - 1) × 2` rows. The next two IDs are three and four. The final page has just one row.",
+    "other": "Remember the last displayed ID and request `WHERE id > ? ORDER BY id LIMIT 2`. This avoids counting through earlier pages, but requires a saved cursor to continue."
+  },
+  {
+    "what": "Grouping collects rows that share a value. An aggregate such as SUM gives one answer per group. HAVING filters those completed groups.",
+    "why": "A buyer with two small orders may qualify for a reward based on total units. Filtering individual purchases first could miss them.",
+    "example": "Ari bought two and four units. Combine them into six. Bo totals eight and Cy totals one.\nAt minimum one, all three qualify. At minimum seven, only Bo survives. The cutoff is applied after adding each buyer’s orders.",
+    "other": "In a spreadsheet, make a pivot table with buyer as the row field and sum of quantity as the value. Filter the totals there to inspect individual customers visually."
+  },
+  {
+    "what": "A join combines rows from two tables using a shared value. A left join keeps each qualifying row from the first table even when a match is missing.",
+    "why": "An order can exist before its buyer provides a city. An order report should keep that purchase and make the missing detail visible.",
+    "example": "Order one belongs to Ari. The matching city row supplies Pune.\nInclude order four. Cy has no city row. The order stays in the result and the city shows NULL, meaning unknown here. Real systems usually join on IDs.",
+    "other": "Use an inner join when the report specifically requires a known city. Replace `LEFT JOIN` with `INNER JOIN`. Orders without matching city rows then disappear."
+  },
+  {
+    "what": "A transaction groups related database changes into one unit. Commit keeps them together and rollback cancels the unfinished group.",
+    "why": "Moving stock means subtracting from one shelf and adding to another. If only the first write succeeded, the shop would appear to lose goods.",
+    "example": "Start with five units on shelf A and zero on B. Moving two leaves three and two. Commit both changes.\nRequest six from the original stock. The example detects a negative balance and rolls back. The shelves remain at five and zero.",
+    "other": "For this single-row table, use `UPDATE stock SET a=a-?, b=b+? WHERE a>=?` with the same positive quantity bound three times. Check the affected-row count. Multiple tables often need a larger transaction."
+  },
+  {
+    "what": "A cache is a saved answer that can be reused. Its lifetime controls how long the application may use it before checking the source again.",
+    "why": "A catalog can load faster with a saved price, but the price may change. You must decide how much delay is acceptable.",
+    "example": "At age one minute the saved price of 40 is younger than the four-minute limit. The app reuses it.\nAt four minutes the age test fails. The app reads 45 from the database. A checkout should confirm the current price before accepting payment.",
+    "other": "Remove the cached entry whenever a price changes. The next reader gets a fresh value sooner, but every update path needs to trigger that removal."
+  },
+  {
+    "what": "A queue holds work until a worker is available. A worker takes a job, performs it and can then take another.",
+    "why": "Making someone wait for a slow export can block the next action. A queue lets the app accept a request now and show progress while the work continues.",
+    "example": "Twelve jobs arrive together. Two workers each finish one job per minute. After two minutes they have completed four.\nSubtract four from twelve to get eight waiting. This example assumes equal jobs and no new arrivals. Real queues may drain at different speeds.",
+    "other": "For a tiny job, perform it directly in the request and return its result. This avoids queue management but makes the caller wait until the work finishes."
+  },
+  {
+    "what": "An idempotent operation gives repeated attempts at the same request one lasting effect. A stable request key helps recognize a retry.",
+    "why": "An order might save successfully just before the connection drops. Retrying with a new identity could create an unwanted second order.",
+    "example": "The first attempt saves one order under `cart-7`. Further attempts use the same key.\nThe example’s dictionary keeps its original entry. The attempt count rises while the order count stays at one. The dictionary lasts only within this example.",
+    "other": "In a real database, enforce a unique request key per customer. On a repeat, check that the payload matches and return the saved outcome. This can survive restarts and simultaneous requests."
+  },
+  {
+    "what": "A report endpoint accepts a filter, queries stored rows and returns a summary. A count measures matching orders and a sum measures the units they contain.",
+    "why": "A dashboard can show orders and units without downloading the whole sales table. Mixing the two numbers could give staff the wrong packing target.",
+    "example": "The temporary table contains orders of 2, 5 and 4 units. At minimum one, all three match. Their sum is 11.\nRaise the minimum to four. Two orders remain and they total nine units. The route rejects minimum zero before querying. Each request gets a fresh sample table.",
+    "other": "For a small offline report, filter quantities in Python with `kept = [q for q in quantities if q >= minimum]` and compute `len(kept)` and `sum(kept)`. SQL keeps this work near large stored datasets."
+  }
+]

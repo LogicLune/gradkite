@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
   ArrowLeft,
+  ArrowDown,
   ChevronRight,
   Check,
   Clock3,
@@ -33,6 +34,7 @@ import {
 import { Logo, CourseIcon, Avatar } from "./Art.jsx";
 import { Drill } from "./Drill.jsx";
 import Illustration from "./Visual.jsx";
+import Concept from "./Concept.jsx";
 import {
   lessons,
   courses,
@@ -189,10 +191,9 @@ function Outline({ id, S, go, showAll }) {
     </>
   );
 }
-function Demo({ id, I, change, full, toggleFull }) {
+function Demo({ id, I, change, full, toggleFull, play, setPlay }) {
   const lever = useId();
   const L = lessons[id],
-    [play, setPlay] = useState(false),
     item = L.items[I],
     end = L.items.length - 1;
   useEffect(() => {
@@ -212,14 +213,14 @@ function Demo({ id, I, change, full, toggleFull }) {
           : Math.max(155, Math.min(1650, 7300 / end)),
     );
     return () => clearTimeout(timer);
-  }, [play, I, end, change, L.kind]);
+  }, [play, I, end, change, L.kind, setPlay]);
   useEffect(() => {
     const stop = () => {
       if (document.hidden) setPlay(false);
     };
     document.addEventListener("visibilitychange", stop);
     return () => document.removeEventListener("visibilitychange", stop);
-  }, []);
+  }, [setPlay]);
   const move = (i) => {
     setPlay(false);
     change(i);
@@ -321,7 +322,7 @@ function Code({ L, item, c, change, I }) {
         {L.kind === "shell"
           ? "These are simulated Bash commands. Practice here to keep your own files untouched."
           : L.kind === "web"
-            ? "Change the example to compare the source with the preview."
+            ? "Choose an example to compare the code with the preview above."
             : "Each result was calculated in Python and saved for offline use."}
       </p>
       <label className="exampleSetting">
@@ -365,7 +366,12 @@ function Code({ L, item, c, change, I }) {
           </code>
         </pre>
         <div className="response">
-          Output<pre>{item.result}</pre>
+          {L.kind === "shell"
+            ? "Simulated result"
+            : L.kind === "web"
+              ? "Preview result"
+              : "Output"}
+          <pre>{item.result}</pre>
         </div>
       </div>
       <h2>How it works</h2>
@@ -525,6 +531,7 @@ function App() {
     [offline, warn] = useState(blocked),
     [modal, show] = useState(""),
     [q, query] = useState(""),
+    [play, setPlay] = useState(false),
     [full, expand] = useState(false);
   const c = course(id),
     L = lessons[id],
@@ -539,6 +546,7 @@ function App() {
     positions = useRef({}),
     tabs = useRef();
   const close = () => {
+    setPlay(false);
     show("");
     query("");
     expand(false);
@@ -549,6 +557,7 @@ function App() {
     );
   };
   const launch = useCallback((t) => {
+    setPlay(false);
     if (!document.querySelector("dialog[open]"))
       opener.current = document.activeElement;
     if (t === "full") expand(true);
@@ -591,6 +600,7 @@ function App() {
     };
   }, [mode, id, launch]);
   useLayoutEffect(() => {
+    setPlay(false);
     update((prev) => {
       const recent = [...prev.recent];
       recent[c] = id;
@@ -614,14 +624,33 @@ function App() {
       warn(true);
     }
   }, [S]);
-  const change = (j) =>
+  const setValue = (j) =>
     patch({ values: { ...S.values, [id]: j }, attempt: null });
-  const chooseTab = (t) => {
+  const change = (j) => {
+    setPlay(false);
+    setValue(j);
+  };
+  const showExample = (j) => {
+    change(j);
+    requestAnimationFrame(() => {
+      const panel = document.querySelector(".demo");
+      panel?.scrollIntoView({ block: "start" });
+      panel
+        ?.querySelector('input[type="range"]')
+        ?.focus({ preventScroll: true });
+    });
+  };
+  const chooseTab = (t, jump = false) => {
+    setPlay(false);
     const y = tabs.current.getBoundingClientRect().top;
     patch({ tabs: { ...S.tabs, [id]: t } });
     requestAnimationFrame(() => {
-      if (y > innerHeight * 0.58)
+      if (jump || y > innerHeight * 0.58 || y < 0)
         tabs.current?.scrollIntoView({ block: "start" });
+      if (jump)
+        tabs.current
+          ?.querySelector(".selected")
+          ?.focus({ preventScroll: true });
     });
   };
   const next = () =>
@@ -684,7 +713,7 @@ function App() {
     .sort((a, b) => sequence.indexOf(a) - sequence.indexOf(b));
   const demo = (
     <Demo
-      {...{ id, I, change, full }}
+      {...{ id, I, change: setValue, full, play, setPlay }}
       key={id + mode}
       toggleFull={() => launch("full")}
     />
@@ -814,16 +843,26 @@ function App() {
                     <Bookmark fill={saved ? "currentColor" : "none"} />
                   </button>
                   <h1 tabIndex="-1">{L.title}</h1>
-                  <p className="subtitle">
-                    {practice ? (
-                      <>
-                        <Target />
-                        {L.task}
-                      </>
-                    ) : (
-                      L.summary
+                  <div className="subtitleRow">
+                    <p className="subtitle">
+                      {practice ? (
+                        <>
+                          <Target />
+                          {L.task}
+                        </>
+                      ) : (
+                        L.summary
+                      )}
+                    </p>
+                    {!practice && (
+                      <button
+                        className="readGuide"
+                        onClick={() => chooseTab("concept", true)}
+                      >
+                        Read concept <ArrowDown />
+                      </button>
                     )}
-                  </p>
+                  </div>
                 </div>
                 {full ? (
                   <Dialog
@@ -837,7 +876,13 @@ function App() {
                   demo
                 )}
                 {L.kind === "shell" && !full && (
-                  <Terminal key={id} id={id} change={change} pick={pickEntry} />
+                  <Terminal
+                    key={id}
+                    id={id}
+                    change={change}
+                    pick={pickEntry}
+                    I={I}
+                  />
                 )}
                 {practice ? (
                   <Practice
@@ -860,7 +905,7 @@ function App() {
                             key={t}
                             className={tab === t ? "selected" : ""}
                             aria-pressed={tab === t}
-                            onClick={() => chooseTab(t)}
+                            onClick={() => chooseTab(t, true)}
                           >
                             <I />
                             {s}
@@ -876,54 +921,10 @@ function App() {
                       </button>
                     </div>
                     {tab === "concept" ? (
-                      <article className="copy">
-                        <h2>
-                          {L.kind === "terms"
-                            ? "In this lesson"
-                            : "How it works"}
-                        </h2>
-                        {L.kind === "terms" ? (
-                          <div className="termPicker">
-                            {L.items.map((t, j) => (
-                              <button
-                                key={t.name}
-                                aria-pressed={I === j}
-                                onClick={() => {
-                                  change(j);
-                                  document
-                                    .querySelector(".demo")
-                                    ?.scrollIntoView({ block: "center" });
-                                }}
-                              >
-                                {t.name}
-                              </button>
-                            ))}
-                          </div>
-                        ) : (
-                          <p>{L.idea}</p>
-                        )}
-                        <h2>
-                          {L.kind === "shell"
-                            ? "What this command does"
-                            : "Why it matters"}
-                        </h2>
-                        <p>{L.kind === "shell" ? item.meaning : L.why}</p>
-                        <button
-                          className="textBtn"
-                          onClick={() => {
-                            chooseTab("code");
-                            tabs.current.scrollIntoView();
-                          }}
-                        >
-                          <CodeXml />
-                          {L.kind === "terms"
-                            ? "Explore this lesson’s terms"
-                            : L.language
-                              ? "See the example"
-                              : "See the Python example"}
-                          <ArrowRight />
-                        </button>
-                      </article>
+                      <Concept
+                        {...{ id, L, I, change, showExample }}
+                        openCode={() => chooseTab("code", true)}
+                      />
                     ) : L.kind === "terms" ? (
                       <WordList
                         L={L}

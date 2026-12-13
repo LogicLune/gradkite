@@ -2445,3 +2445,331 @@ aside .kicker {
     grid-auto-rows: minmax(26px, auto);
   }
 }
+
+/* A short route from the lesson heading to the explanation. */
+.subtitleRow {
+  display: flex;
+  gap: 8px 20px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.subtitleRow .subtitle {
+  flex: 1 1 390px;
+}
+.readGuide,
+.tryDemo {
+  font-size: 0.91rem;
+  color: var(--dark);
+  font-weight: 670;
+  min-height: 34px;
+  gap: 6px;
+}
+.readGuide svg,
+.tryDemo svg {
+  width: 16px;
+  height: 16px;
+}
+.readGuide:hover,
+.tryDemo:hover {
+  text-decoration: underline;
+}
+.demo {
+  scroll-margin-top: calc(var(--header) + 14px);
+}
+.guide {
+  max-width: 850px;
+  overflow-wrap: anywhere;
+  line-height: 1.64;
+  color: #44475d;
+}
+.guide h2 {
+  line-height: 1.35;
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+  margin-bottom: 7px;
+}
+.guide code {
+  font-family: ui-monospace, "DejaVu Sans Mono", monospace;
+  color: #4c32a7;
+  background: #efecfc;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 0.89em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+}
+.guide .workedExample {
+  margin-top: 23px;
+  background: #f5f3ff;
+  padding: 16px 22px 21px;
+  border-radius: 16px;
+}
+.workedTop,
+.guide .secondWay h2,
+.simAnswer,
+.commandLine {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.guide .workedTop {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 10px;
+}
+.guide .workedTop h2 {
+  margin: 0;
+}
+.pickCommand {
+  max-width: 100%;
+  min-width: 0;
+}
+.pickCommand select {
+  font:
+    600 0.93rem ui-monospace,
+    monospace;
+  max-width: 100%;
+  min-height: 37px;
+  cursor: pointer;
+  padding: 7px 10px;
+  border-radius: 9px;
+  color: #423580;
+  border: 1px solid #d2cceb;
+  background: white;
+  text-overflow: ellipsis;
+}
+.trace {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  margin: 12px 0 15px;
+}
+.commandLine {
+  background: #2a2842;
+  color: white;
+  padding: 10px 16px;
+  line-height: 1.45;
+}
+.commandLine b {
+  color: #9de2cd;
+}
+.commandLine code {
+  background: none;
+  color: white;
+  padding: 0;
+  min-width: 0;
+}
+.simAnswer {
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  gap: 5px 16px;
+}
+.simAnswer small,
+.demoCaption {
+  color: #6043bb;
+  font-weight: 670;
+  font-size: 0.88rem;
+}
+.simAnswer pre {
+  font:
+    550 0.95rem/1.48 ui-monospace,
+    monospace;
+  color: #29283e;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pathExample {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  padding: 18px 8px 10px;
+  border-bottom: 1px solid #efecfe;
+}
+.pathExample > div {
+  position: relative;
+  flex: 0 1 120px;
+  text-align: center;
+  font-size: 0.92rem;
+}
+.pathExample > div + div:before {
+  content: "›";
+  font-size: 1.4rem;
+  color: #a9a6ba;
+  position: absolute;
+  left: -14px;
+  top: -2px;
+}
+.pathExample span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 610;
+  min-height: 31px;
+}
+.pathExample svg {
+  width: 18px;
+  height: 18px;
+  color: #9077db;
+  fill: #ece7fd;
+}
+.pathExample small {
+  display: block;
+  font-size: 0.78rem;
+  color: #646078;
+  line-height: 1.4;
+}
+.pathExample .destination span,
+.pathExample .destination small {
+  color: #5433cc;
+  font-weight: 730;
+}
+.pathExample .destination svg {
+  fill: #6843eb;
+  color: #6843eb;
+}
+.guide .walk {
+  list-style: none;
+  padding: 0;
+  margin: 9px 0 0;
+  counter-reset: step;
+}
+.guide .walk li {
+  position: relative;
+  counter-increment: step;
+  padding-left: 34px;
+  line-height: 1.57;
+  margin: 9px 0 0;
+}
+.guide .walk li:before {
+  content: counter(step);
+  font-size: 0.81rem;
+  color: #6241cc;
+  background: #e8e2ff;
+  font-weight: 730;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 23px;
+  height: 23px;
+}
+.guide .singleStep {
+  margin-top: 10px;
+}
+.guide .secondWay {
+  margin-top: 23px;
+}
+.guide .secondWay svg {
+  color: var(--dark);
+  width: 19px;
+}
+.guideActions {
+  margin-top: 8px;
+}
+.guideActions .textBtn {
+  flex-wrap: wrap;
+  gap: 6px 9px;
+}
+@media (max-width: 750px) {
+  .subtitleRow {
+    gap: 3px;
+  }
+  .subtitleRow .subtitle {
+    flex-basis: 100%;
+  }
+  .readGuide {
+    min-height: 38px;
+  }
+  .lessonHead:has(.readGuide) + .demo {
+    margin-top: 10px;
+  }
+  .guide .workedExample {
+    padding: 16px;
+  }
+  .guide h2 {
+    font-size: 1.12rem;
+  }
+  .guide .walk li {
+    padding-left: 29px;
+  }
+  .pickCommand,
+  .pickCommand select {
+    width: 100%;
+  }
+  .pathExample {
+    gap: 12px;
+  }
+  .pathExample span {
+    gap: 3px;
+    flex-direction: column;
+  }
+  .pathExample > div + div:before {
+    left: -9px;
+    top: 3px;
+  }
+  .pathExample small {
+    font-size: 0.72rem;
+  }
+  .commandLine,
+  .simAnswer {
+    padding: 10px 12px;
+  }
+  .tryDemo {
+    font-size: 0.85rem;
+  }
+}
+@media (max-height: 550px) {
+  .demo {
+    scroll-margin-top: 6px;
+  }
+}
+.pathLab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 13px;
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.pathConsole {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.97rem;
+  flex: 1 1 300px;
+}
+.pathConsole small {
+  color: #615975;
+  font-size: 0.86rem;
+}
+.pathConsole pre {
+  color: #167160;
+  font: 600 0.96rem monospace;
+}
+.pathConsole code {
+  width: fit-content;
+}
+.pathAction {
+  font-size: 0.91rem;
+  min-height: 40px;
+  color: var(--dark);
+  background: var(--soft);
+  padding: 6px 13px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.pathAction svg {
+  width: 16px;
+  flex-shrink: 0;
+}
